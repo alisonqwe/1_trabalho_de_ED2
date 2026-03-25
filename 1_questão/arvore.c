@@ -1,5 +1,6 @@
 #include "arvore.h"
 #include <ctype.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 struct data {
@@ -75,7 +76,8 @@ int buscar_usuario(Usuario *user, char *cpf) {
 
   return achou;
 }
-
+// ISSO AQUI FAZ TUDO PARTE DA FUNÇÕA DE CADASTRA ASSINANTES 
+// ----------------------------------------------------------------------------------------------
 // função para validar o cpf que usuario digitar pois so vai aceitar 11 digitos
 // de 0 a 9
 int verificar_cpf(char *cpf) {
@@ -98,22 +100,59 @@ int verificar_cpf(char *cpf) {
 
   return valido;
 }
+// função que receber os dados que o usuario digitar e validar ja o cpf 
+void ler_dados_usuario(char *cpf, char *nome, char *endereco, Data *data) {
+
+  printf("CPF: ");
+  scanf("%11[^\n]", cpf);
+  getchar();
+
+  while (!verificar_cpf(cpf)) {
+    printf("CPF invalido, tente novamente: ");
+    scanf("%11[^\n]", cpf);
+    getchar();
+  }
+
+  printf("Nome: ");
+  scanf("%99[^\n]", nome);
+  getchar();
+
+  printf("Endereco: ");
+  scanf("%99[^\n]", endereco);
+  getchar();
+
+  printf("Nascimento - dia: ");
+  scanf("%d", &data->dia);
+
+  printf("Nascimento - mes: ");
+  scanf("%d", &data->mes);
+
+  printf("Nascimento - ano: ");
+  scanf("%d", &data->ano);
+}
 
 // função para criar um novo objeto usuario
-Usuario *criar_usuario(char *nome, char *cpf, char *endereço, Data nasciento) {
+Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
 
   Usuario *user = (Usuario *)malloc(sizeof(Usuario));
 
   if (user != NULL) {
-    user->CPF = cpf;
-    user->nome = nome;
-    user->endereço = endereço;
-    user->data_nascimento = nasciento;
+    user->CPF = (char *)malloc(strlen(cpf) + 1);
+    user->nome = (char *)malloc(strlen(nome) + 1);
+    user->endereço = (char *)malloc(strlen(endereco) + 1);
+
+    strcpy(user->CPF, cpf);
+    strcpy(user->nome, nome);
+    strcpy(user->endereço, endereco);
+
+    user->data_nascimento.dia=nasciento->dia;
+    user->data_nascimento.mes=nasciento->mes;
+    user->data_nascimento.ano=nasciento->ano;
     user->dir = NULL;
     user->esq = NULL;
   }
 
   return user;
 }
-
-int cadastra_assinates(Usuario **user, Usuario usuario) {}
+// -----------------------------------------------------------------------------------------
+int cadastra_assinates(Usuario **user, Usuario *usuario) {}
