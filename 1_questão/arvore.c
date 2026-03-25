@@ -1,4 +1,7 @@
 #include "arvore.h"
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
 struct data {
 
   int dia;
@@ -51,11 +54,66 @@ struct livro {
   Livro *esq;
 };
 
+// função para buscar um usuario em uma arvore pelo o seu cpf
 
+int buscar_usuario(Usuario *user, char *cpf) {
 
+  int achou = 0;
 
+  if (user != NULL) {
 
+    if (strcmp(user->CPF, cpf) == 0) {
+      achou = 1;
 
+    } else if (strcmp(cpf, user->CPF) < 0) {
+      achou = buscar_usuario(user->esq, cpf);
 
+    } else if (strcmp(cpf, user->CPF) > 0) {
+      achou = buscar_usuario(user->dir, cpf);
+    }
+  }
 
+  return achou;
+}
 
+// função para validar o cpf que usuario digitar pois so vai aceitar 11 digitos
+// de 0 a 9
+int verificar_cpf(char *cpf) {
+
+  int valido = 1, i = 0;
+
+  if (strlen(cpf) != 11) {
+
+    valido = 0;
+  }
+
+  while (cpf[i] != '\0') {
+    if (!isdigit((unsigned char)cpf[i])) {
+
+      valido = 0;
+    }
+
+    i++;
+  }
+
+  return valido;
+}
+
+// função para criar um novo objeto usuario
+Usuario *criar_usuario(char *nome, char *cpf, char *endereço, Data nasciento) {
+
+  Usuario *user = (Usuario *)malloc(sizeof(Usuario));
+
+  if (user != NULL) {
+    user->CPF = cpf;
+    user->nome = nome;
+    user->endereço = endereço;
+    user->data_nascimento = nasciento;
+    user->dir = NULL;
+    user->esq = NULL;
+  }
+
+  return user;
+}
+
+int cadastra_assinates(Usuario **user, Usuario usuario) {}

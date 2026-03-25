@@ -14,5 +14,12 @@ typedef struct livro Livro ;
 
 typedef struct data Data ; 
 
+int verificar_cpf(char *);
+int buscar_usuario(Usuario *, char * );
+
+Usuario *criar_usuario(char *, char *, char*, Data);
+
+int cadastra_assinates(Usuario **, Usuario);
+
 
 #endif
