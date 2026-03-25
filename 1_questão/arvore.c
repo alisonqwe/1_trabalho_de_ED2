@@ -50,3 +50,12 @@ struct livro {
   Livro *dir;
   Livro *esq;
 };
+
+
+
+
+
+
+
+
+
