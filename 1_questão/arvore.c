@@ -155,4 +155,26 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
   return user;
 }
 // -----------------------------------------------------------------------------------------
-int cadastra_assinates(Usuario **user, Usuario *usuario) {}
+int cadastra_assinates(Usuario **user, Usuario *usuario) {
+ 
+  int sucesso= 0;
+
+  if ((*user)==NULL) {
+
+    *user=usuario;
+    sucesso=1;
+  
+  }else if (strcmp(usuario->CPF, (*user)->CPF) < 0) {
+    sucesso = cadastra_assinates(&((*user)->esq),usuario);
+  
+  }else if (strcmp(usuario->CPF, (*user)->CPF) > 0)
+  {
+     sucesso = cadastra_assinates(&((*user)->dir),usuario);
+  }else {
+      sucesso =0;
+  }
+
+
+
+  return sucesso;
+}
