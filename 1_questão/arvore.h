@@ -36,11 +36,11 @@ int cadastra_assinates(Usuario **, Usuario *);
 
 // v) Cadastrar Livros:
 // ------------------------------------------------------------
-Livro criar_livro(int,char *,char *,char *, int,int);
+Livro *criar_livro(int,char *,char *,char *, int,int);
 
 int buscar_livros(Livro *,int );
 
-void ler_dados_livro(int,char *,char *,char *, int,int);
+void ler_dados_livro(int*,char *,char *,char *, int*,int*);
 
 int Cadastrar_Livros(Livro **, Livro *);
 
