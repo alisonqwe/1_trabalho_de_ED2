@@ -15,8 +15,7 @@ typedef struct livro Livro ;
 typedef struct data Data ; 
 
 
-
-
+// Está faltando as funções: iii; iv; xiv; xv
 
 
 // i) Cadastrar Assinantes:
@@ -32,7 +31,17 @@ Usuario *criar_usuario(char *, char *, char*, Data*);
 int cadastra_assinates(Usuario **, Usuario *);
 // ------------------------------------------------------------
 
+// ii) Cadastrar Formas de Assinatura:
+// ------------------------------------------------------------
 
+void ler_dados_forma(int *, int *, int *, char [][50], char **, float *, float *);
+
+int buscar_forma(Forma_assinatura *, int);
+
+Forma_assinatura *criar_forma(int, int, int, char [][50], char *, float, float);
+
+void cadastrar_forma(Forma_assinatura **, Genero [], int);
+// ------------------------------------------------------------
 
 // v) Cadastrar Livros:
 // ------------------------------------------------------------
@@ -45,8 +54,6 @@ void ler_dados_livro(int*,char *,char *,char *, int*,int*);
 int Cadastrar_Livros(Livro **, Livro *);
 
 // ------------------------------------------------------------
-
-
 
 // vi) Mostrar todos assinantes cadastrados
 // ------------------------------------------------------------
@@ -73,11 +80,10 @@ void mostrar_formas(Forma_assinatura *);
 void mostrar_generos(Genero [], int);
 // ------------------------------------------------------------
 
-// Busca uma forma de assinatura pelo código para função xi
-Forma_assinatura *buscar_forma(Forma_assinatura *, int);
-
 // xi) Mostrar todos os gêneros assinados
 // ------------------------------------------------------------
+Forma_assinatura *buscar_forma_no(Forma_assinatura *, int);
+
 void mostrar_generos_assinados(Assinatura *, Forma_assinatura *);
 // ------------------------------------------------------------
 
