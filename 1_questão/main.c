@@ -12,7 +12,8 @@ int main(){
 
     Usuario * Raiz_use, *usuario;
     Livro * Raiz_liv, *livro;
-    Raiz_use=NULL, usuario =NULL,Raiz_liv=NULL,livro=NULL;
+    Assinatura *Raiz_ass, * assinatura;
+    Raiz_use=NULL, usuario =NULL,Raiz_liv=NULL,livro=NULL, Raiz_ass= NULL,assinatura=NULL;
 
     char nome[100], cpf[12], endereco[100],titulo[100],autor[100],editora[100];
     Data *data;

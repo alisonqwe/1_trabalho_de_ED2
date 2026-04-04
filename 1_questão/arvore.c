@@ -55,7 +55,8 @@ struct livro {
   Livro *dir;
   Livro *esq;
 };
-
+// -----------------------------------------------------------------------------------------
+// i) Cadastrar Assinantes:
 // função para buscar um usuario em uma arvore pelo o seu cpf para não permitir dois usuarios com o mesmo cpf
 
 int buscar_usuario(Usuario *user, char *cpf) {
@@ -78,7 +79,6 @@ int buscar_usuario(Usuario *user, char *cpf) {
   return achou;
 }
 // ISSO AQUI FAZ TUDO PARTE DA FUNÇÕA DE CADASTRA ASSINANTES
-// ----------------------------------------------------------------------------------------------
 // função para validar o cpf que usuario digitar pois so vai aceitar 11 digitos
 // de 0 a 9
 int verificar_cpf(char *cpf) {
@@ -155,7 +155,7 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
 
   return user;
 }
-// -----------------------------------------------------------------------------------------
+
 // função que vai adicionar o objeto usuario criada na arvore de usuarios 
 int cadastra_assinates(Usuario **user, Usuario *usuario) {
 
@@ -181,7 +181,17 @@ int cadastra_assinates(Usuario **user, Usuario *usuario) {
 
   return sucesso;
 }
+// -----------------------------------------------------------------------------------------
 
+
+
+
+
+
+
+// -----------------------------------------------------------------------------------------
+
+// ii) Cadastrar Forma de Assinaturas:
 // Função responsável por ler os dados da forma de assinatura
 void ler_dados_forma(int *cod, int *num_livros, int *num_generos,
                      char generos[][50], char **tipo,
@@ -314,6 +324,24 @@ void cadastrar_forma(Forma_assinatura **lista, Genero generos[], int qtdGeneros)
     }
 }
 // -----------------------------------------------------------------------------------------
+
+
+
+
+
+// -----------------------------------------------------------------------------------------
+// iii) Cadastrar Assinaturas:
+void ler_dados_assinatura(char **, int *,Data*, Data *, float *,Usuario*, Forma_assinatura *);
+
+// -----------------------------------------------------------------------------------------
+
+
+
+
+
+
+// -----------------------------------------------------------------------------------------
+// v) Cadastrar Livros:
 // função que vai receber os dados que o usuario digitar 
 void ler_dados_livro(int *isbn, char *titulo, char *autor, char *editoria,
                      int *edicao, int *ano) {
@@ -407,6 +435,7 @@ int Cadastrar_Livros(Livro **raiz, Livro *novo) {
   return sucesso;
 }
 // -----------------------------------------------------------------------------------------
+
 
 // Função responsável por mostrar todos os usuários cadastrados
 // Percorre a árvore em ordem (esquerda, raiz, direita)

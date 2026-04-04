@@ -15,11 +15,12 @@ typedef struct livro Livro ;
 typedef struct data Data ; 
 
 
-// Está faltando as funções: iii; iv; xiv; xv
+// Está faltando as funções: iii; iv;
 
 
-// i) Cadastrar Assinantes:
+
 // ------------------------------------------------------------
+// i) Cadastrar Assinantes:
 void ler_dados_usuario(char *, char *, char *, Data *);
 
 int buscar_usuario(Usuario *, char * );
@@ -31,8 +32,9 @@ Usuario *criar_usuario(char *, char *, char*, Data*);
 int cadastra_assinates(Usuario **, Usuario *);
 // ------------------------------------------------------------
 
-// ii) Cadastrar Formas de Assinatura:
+
 // ------------------------------------------------------------
+// ii) Cadastrar Formas de Assinatura:
 
 void ler_dados_forma(int *, int *, int *, char [][50], char **, float *, float *);
 
@@ -43,8 +45,29 @@ Forma_assinatura *criar_forma(int, int, int, char [][50], char *, float, float);
 void cadastrar_forma(Forma_assinatura **, Genero [], int);
 // ------------------------------------------------------------
 
-// v) Cadastrar Livros:
+
+
+
+
 // ------------------------------------------------------------
+
+// iii) Cadastrar Assinaturas: 
+void ler_dados_assinatura(char **, int *,Data*, Data *, float *,Usuario*, Forma_assinatura *);
+
+
+Assinatura *criar_assinatura(char *,int, Data, Data, float );
+
+int cadastra_assinatura(Assinatura **, Assinatura *);
+
+
+
+
+// ------------------------------------------------------------
+
+
+
+// ------------------------------------------------------------
+// v) Cadastrar Livros
 Livro *criar_livro(int,char *,char *,char *, int,int);
 
 int buscar_livros(Livro *,int );
@@ -55,45 +78,53 @@ int Cadastrar_Livros(Livro **, Livro *);
 
 // ------------------------------------------------------------
 
-// vi) Mostrar todos assinantes cadastrados
+
 // ------------------------------------------------------------
+// vi) Mostrar todos assinantes cadastrados
 void mostrar_usuarios(Usuario *);
 // ------------------------------------------------------------
 
-// vii) Mostrar todas as assinaturas cadastradas
+
 // ------------------------------------------------------------
+// vii) Mostrar todas as assinaturas cadastradas
 void mostrar_assinaturas(Assinatura *);
 // ------------------------------------------------------------
 
-// viii) Mostrar assinaturas de uma determinada forma
+
 // ------------------------------------------------------------
+// viii) Mostrar assinaturas de uma determinada forma
 void mostrar_assinaturas_por_forma(Assinatura *, int);
 // ------------------------------------------------------------
 
-// ix) Mostrar todas as formas cadastradas
+
 // ------------------------------------------------------------
+// ix) Mostrar todas as formas cadastradas
 void mostrar_formas(Forma_assinatura *);
 // ------------------------------------------------------------
 
-// x) Mostrar todos os gêneros cadastrados
+
 // ------------------------------------------------------------
+// x) Mostrar todos os gêneros cadastrados
 void mostrar_generos(Genero [], int);
 // ------------------------------------------------------------
 
-// xi) Mostrar todos os gêneros assinados
+
 // ------------------------------------------------------------
+// xi) Mostrar todos os gêneros assinados
 Forma_assinatura *buscar_forma_no(Forma_assinatura *, int);
 
 void mostrar_generos_assinados(Assinatura *, Forma_assinatura *);
 // ------------------------------------------------------------
 
-// xii) Mostrar todos os livros de um determinado gênero
+
 // ------------------------------------------------------------
+// xii) Mostrar todos os livros de um determinado gênero
 void mostrar_livros_por_genero(Genero [], int, int);
 // ------------------------------------------------------------
 
-// xiii) Mostrar data de vencimento da assinatura pelo CPF
+
 // ------------------------------------------------------------
+// xiii) Mostrar data de vencimento da assinatura pelo CPF
 void mostrar_vencimento(Assinatura *, char []);
 // ------------------------------------------------------------
 #endif
