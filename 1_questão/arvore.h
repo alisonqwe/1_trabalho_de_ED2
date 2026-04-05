@@ -15,7 +15,7 @@ typedef struct livro Livro ;
 typedef struct data Data ; 
 
 
-// Está faltando as funções: iii; iv;
+// Está faltando as funções: iv;
 
 
 
@@ -42,7 +42,7 @@ int buscar_forma(Forma_assinatura *, int);
 
 Forma_assinatura *criar_forma(int, int, int, char [][50], char *, float, float);
 
-void cadastrar_forma(Forma_assinatura **, Genero [], int);
+void cadastrar_forma(Forma_assinatura **, Genero *, int);
 // ------------------------------------------------------------
 
 
@@ -107,7 +107,7 @@ void mostrar_formas(Forma_assinatura *);
 
 // ------------------------------------------------------------
 // x) Mostrar todos os gêneros cadastrados
-void mostrar_generos(Genero [], int);
+void mostrar_generos(Genero *, int);
 // ------------------------------------------------------------
 
 
@@ -121,7 +121,7 @@ void mostrar_generos_assinados(Assinatura *, Forma_assinatura *);
 
 // ------------------------------------------------------------
 // xii) Mostrar todos os livros de um determinado gênero
-void mostrar_livros_por_genero(Genero [], int, int);
+void mostrar_livros_por_genero(Genero *, int, int);
 // ------------------------------------------------------------
 
 
