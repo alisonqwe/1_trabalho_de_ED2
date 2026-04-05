@@ -10,7 +10,7 @@ struct data {
   int ano;
 };
 struct assinatura {
-  char *cpf;
+  char *CPF;
   int cod_forma;
   Data data_assinatura;
   Data data_vencimento;
@@ -345,7 +345,7 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,
   }
 
   if (buscar_usuario(user, cpf) != 1) {
-    printf("CPF do usuario informado não esta cadastrado!!!!\n");
+    printf("CPF do usuario informado não existe em assinates!!!!\n");
     sucesso = 0;
 
   } else {
@@ -390,8 +390,8 @@ Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,
   Assinatura *nova = (Assinatura *)malloc(sizeof(Assinatura));
   nova->dir = NULL;
   nova->esq = NULL;
-  nova->cpf = (char *)malloc(strlen(cpf) + 1);
-  nova->cpf = strcpy(nova->cpf, cpf);
+  nova->CPF = (char *)malloc(strlen(cpf) + 1);
+  nova->CPF = strcpy(nova->CPF, cpf);
   nova->cod_forma = cod;
   nova->data_assinatura.dia = assinatura->dia;
   nova->data_assinatura.mes = assinatura->mes;
@@ -399,27 +399,48 @@ Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,
   nova->data_vencimento.dia = vencimento->dia;
   nova->data_vencimento.mes = vencimento->mes;
   nova->data_vencimento.ano = vencimento->ano;
-  nova->valor=valor;
+  nova->valor = valor;
 
   return nova;
 }
 
+int buscar_assinaturas(Assinatura *raiz, char *cpf) {
+  int achou = 0;
 
+  if (raiz != NULL) {
 
+    if (strcmp(raiz->CPF, cpf) == 0) {
+      achou = 1;
 
+    } else if (strcmp(cpf, raiz->CPF) < 0) {
+      achou = buscar_assinaturas(raiz->esq, cpf);
 
-int cadastra_assinatura(Assinatura ** Raiz, Assinatura * nova){
-  int sucesso =0;
+    } else if (strcmp(cpf, raiz->CPF) > 0) {
+      achou = buscar_assinaturas(raiz->dir, cpf);
+    }
+  }
 
+  return achou;
+}
 
+int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
+  int sucesso = 0;
+  if (buscar_assinaturas(*Raiz, nova->CPF) != 1) {
+    if ((*Raiz) == NULL) {
+      *Raiz = nova;
+      sucesso = 1;
 
-
-
-
-
+    } else if(strcmp(nova->CPF, (*Raiz)->CPF)<0) {
+      sucesso=cadastra_assinatura(&(*Raiz)->esq, nova);
+    }else if (strcmp(nova->CPF, (*Raiz)->CPF)>0) {
+      sucesso=cadastra_assinatura(&(*Raiz)->dir, nova);
+    
+    }else {
+     sucesso=0;
+    }
+  }
 
   return sucesso;
-
 }
 
 // -----------------------------------------------------------------------------------------
@@ -560,7 +581,7 @@ void mostrar_assinaturas(Assinatura *r) {
 
     // Exibe os dados da assinatura atual
     printf("\n----------------------------\n");
-    printf("CPF do assinante: %s\n", r->cpf);
+    printf("CPF do assinante: %s\n", r->CPF);
     printf("Codigo da forma: %d\n", r->cod_forma);
     printf("Data da assinatura: %02d/%02d/%d\n", r->data_assinatura.dia,
            r->data_assinatura.mes, r->data_assinatura.ano);
@@ -590,7 +611,7 @@ void mostrar_assinaturas_por_forma(Assinatura *r, int cod_forma) {
 
       // Exibe os dados da assinatura
       printf("\n----------------------------\n");
-      printf("CPF do assinante: %s\n", r->cpf);
+      printf("CPF do assinante: %s\n", r->CPF);
       printf("Codigo da forma: %d\n", r->cod_forma);
 
       printf("Data da assinatura: %02d/%02d/%d\n", r->data_assinatura.dia,
@@ -689,7 +710,7 @@ void mostrar_generos_assinados(Assinatura *r, Forma_assinatura *lista_formas) {
     if (forma != NULL) {
 
       printf("\n----------------------------\n");
-      printf("CPF do assinante: %s\n", r->cpf);
+      printf("CPF do assinante: %s\n", r->CPF);
       printf("Generos assinados:\n");
 
       // Percorre os gêneros da forma
@@ -748,9 +769,9 @@ void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
   if (raiz != NULL) {
 
     // Verifica se encontrou o CPF
-    if (strcmp(raiz->cpf, cpf) == 0) {
+    if (strcmp(raiz->CPF, cpf) == 0) {
 
-      printf("\nCPF: %s\n", raiz->cpf);
+      printf("\nCPF: %s\n", raiz->CPF);
       printf("Data de vencimento: %s\n", raiz->data_vencimento);
     }
 

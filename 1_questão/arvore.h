@@ -57,6 +57,8 @@ int ler_dados_assinatura(char *, int *,Data **, Data **, float *,Usuario*, Forma
 
 Assinatura *criar_assinatura(char *,int, Data*, Data*, float );
 
+int buscar_assinaturas(Assinatura *, char *);
+
 int cadastra_assinatura(Assinatura **, Assinatura *);
 
 
