@@ -21,7 +21,7 @@ typedef struct data Data ;
 
 // ------------------------------------------------------------
 // i) Cadastrar Assinantes:
-void ler_dados_usuario(char *, char *, char *, Data *);
+void ler_dados_usuario(char *, char *, char *, Data **);
 
 int buscar_usuario(Usuario *, char * );
 
@@ -52,10 +52,10 @@ void cadastrar_forma(Forma_assinatura **, Genero [], int);
 // ------------------------------------------------------------
 
 // iii) Cadastrar Assinaturas: 
-void ler_dados_assinatura(char **, int *,Data*, Data *, float *,Usuario*, Forma_assinatura *);
+int ler_dados_assinatura(char *, int *,Data **, Data **, float *,Usuario*, Forma_assinatura *);
 
 
-Assinatura *criar_assinatura(char *,int, Data, Data, float );
+Assinatura *criar_assinatura(char *,int, Data*, Data*, float );
 
 int cadastra_assinatura(Assinatura **, Assinatura *);
 
