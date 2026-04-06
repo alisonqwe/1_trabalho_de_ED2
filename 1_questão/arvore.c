@@ -55,6 +55,13 @@ struct livro {
   Livro *dir;
   Livro *esq;
 };
+
+struct lista_generos {
+
+  Genero generos[MAX];
+
+  int quant;
+};
 // -----------------------------------------------------------------------------------------
 // i) Cadastrar Assinantes:
 // função para buscar um usuario em uma arvore pelo o seu cpf para não permitir
@@ -430,13 +437,13 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
       *Raiz = nova;
       sucesso = 1;
 
-    } else if(strcmp(nova->CPF, (*Raiz)->CPF)<0) {
-      sucesso=cadastra_assinatura(&(*Raiz)->esq, nova);
-    }else if (strcmp(nova->CPF, (*Raiz)->CPF)>0) {
-      sucesso=cadastra_assinatura(&(*Raiz)->dir, nova);
-    
-    }else {
-     sucesso=0;
+    } else if (strcmp(nova->CPF, (*Raiz)->CPF) < 0) {
+      sucesso = cadastra_assinatura(&(*Raiz)->esq, nova);
+    } else if (strcmp(nova->CPF, (*Raiz)->CPF) > 0) {
+      sucesso = cadastra_assinatura(&(*Raiz)->dir, nova);
+
+    } else {
+      sucesso = 0;
     }
   }
 
@@ -445,11 +452,35 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
 
 // -----------------------------------------------------------------------------------------
 
+// ------------------------------------------------------------
+// iv) Cadastrar Gêneros: 
+void iniciar_lista(Lista_generos **L){
+    (*L)->quant=0;
+
+  }
+
+
+
+int buscar_genero(Lista_generos *, int );
+// ------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
 // -----------------------------------------------------------------------------------------
 // v) Cadastrar Livros:
 // função que vai receber os dados que o usuario digitar
 void ler_dados_livro(int *isbn, char *titulo, char *autor, char *editoria,
-                     int *edicao, int *ano) {
+                     int *edicao, int *ano, int *cod_genero) {
 
   printf("ISBN: ");
   scanf("%d", isbn);
@@ -473,6 +504,10 @@ void ler_dados_livro(int *isbn, char *titulo, char *autor, char *editoria,
 
   printf("Ano: ");
   scanf("%d", ano);
+  getchar();
+
+  printf("codigo do gereno desse livro: ");
+  scanf("%d", cod_genero);
   getchar();
 }
 // função que vai buscar livros na arvore de livro para não permitir cadastro de
@@ -519,7 +554,7 @@ Livro *criar_livro(int isbn, char *titulo, char *autor, char *editora,
 
   return novo;
 }
-// função que vai adicionar o objeto livro na arvore de livros
+// função que vai adicionar o objeto livro na arvore de livros daquele genero
 int Cadastrar_Livros(Livro **raiz, Livro *novo) {
   int sucesso = 0;
   if (buscar_livros(*raiz, novo->ISBN) != 1) {
@@ -540,80 +575,79 @@ int Cadastrar_Livros(Livro **raiz, Livro *novo) {
 
   return sucesso;
 }
-// -----------------------------------------------------------------------------------------
 
-// Função responsável por mostrar todos os usuários cadastrados
-// Percorre a árvore em ordem (esquerda, raiz, direita)
-// garantindo que os CPFs sejam exibidos em ordem crescente
-void mostrar_usuarios(Usuario *user) {
+int cadastra_livro_genero(Livro *novo, int cod_genero, Lista_generos **L) {
 
-  // Verifica se o nó atual não é nulo
-  if (user != NULL) {
+  int i = 0, achou = 0, sucesso = 0;
 
-    // Chamada recursiva para a subárvore da esquerda
-    // (onde estão os CPFs menores)
-    mostrar_usuarios(user->esq);
+  while (achou == 0 && i < (*L)->quant) {
 
-    // Exibe os dados do usuário atual
-    printf("\n----------------------------\n");
-    printf("CPF: %s\n", user->CPF);
-    printf("Nome: %s\n", user->nome);
-    printf("Endereco: %s\n", user->endereco);
-    printf("Nascimento: %02d/%02d/%d\n", user->data_nascimento.dia,
-           user->data_nascimento.mes, user->data_nascimento.ano);
+    if ((*L)->generos[i].cod_genero == cod_genero) {
+      sucesso = Cadastrar_Livros(&((*L)->generos[i].end_livro), novo);
+      achou = 1;
+    }else {
+      i++;
+    }
 
-    // Chamada recursiva para a subárvore da direita
-    // (onde estão os CPFs maiores)
-    mostrar_usuarios(user->dir);
+    
   }
-}
 
-// Função responsável por mostrar todas as assinaturas cadastradas
-// Percorre a árvore binária de assinaturas em ordem (inorder),
-// garantindo exibição ordenada pelo CPF do assinante
-void mostrar_assinaturas(Assinatura *r) {
+  if (achou == 0) {
 
-  // Verifica se o nó atual não é nulo
-  if (r != NULL) {
+    if ((*L)->quant < MAX) {
 
-    // Percorre a subárvore da esquerda (CPFs menores)
-    mostrar_assinaturas(r->esq);
-
-    // Exibe os dados da assinatura atual
-    printf("\n----------------------------\n");
-    printf("CPF do assinante: %s\n", r->CPF);
-    printf("Codigo da forma: %d\n", r->cod_forma);
-    printf("Data da assinatura: %02d/%02d/%d\n", r->data_assinatura.dia,
-           r->data_assinatura.mes, r->data_assinatura.ano);
-
-    printf("Data de vencimento: %02d/%02d/%d\n", r->data_vencimento.dia,
-           r->data_vencimento.mes, r->data_vencimento.ano);
-
-    printf("Valor: %.2f\n", r->valor);
-
-    // Percorre a subárvore da direita (CPFs maiores)
-    mostrar_assinaturas(r->dir);
+      (*L)->generos[(*L)->quant].cod_genero = cod_genero;
+      (*L)->generos[(*L)->quant].end_livro = novo;
+      (*L)->quant++;
+      sucesso = 1;
+    }
   }
-}
 
-// Função que mostra todas as assinaturas de uma determinada forma
-// Percorre a árvore em ordem e filtra pelo código da forma
-void mostrar_assinaturas_por_forma(Assinatura *r, int cod_forma) {
+    return sucesso;
+  }
+  // -----------------------------------------------------------------------------------------
 
-  // Verifica se o nó atual existe
-  if (r != NULL) {
+  // Função responsável por mostrar todos os usuários cadastrados
+  // Percorre a árvore em ordem (esquerda, raiz, direita)
+  // garantindo que os CPFs sejam exibidos em ordem crescente
+  void mostrar_usuarios(Usuario * user) {
 
-    // Percorre a subárvore da esquerda
-    mostrar_assinaturas_por_forma(r->esq, cod_forma);
+    // Verifica se o nó atual não é nulo
+    if (user != NULL) {
 
-    // Verifica se a assinatura atual pertence à forma desejada
-    if (r->cod_forma == cod_forma) {
+      // Chamada recursiva para a subárvore da esquerda
+      // (onde estão os CPFs menores)
+      mostrar_usuarios(user->esq);
 
-      // Exibe os dados da assinatura
+      // Exibe os dados do usuário atual
+      printf("\n----------------------------\n");
+      printf("CPF: %s\n", user->CPF);
+      printf("Nome: %s\n", user->nome);
+      printf("Endereco: %s\n", user->endereco);
+      printf("Nascimento: %02d/%02d/%d\n", user->data_nascimento.dia,
+             user->data_nascimento.mes, user->data_nascimento.ano);
+
+      // Chamada recursiva para a subárvore da direita
+      // (onde estão os CPFs maiores)
+      mostrar_usuarios(user->dir);
+    }
+  }
+
+  // Função responsável por mostrar todas as assinaturas cadastradas
+  // Percorre a árvore binária de assinaturas em ordem (inorder),
+  // garantindo exibição ordenada pelo CPF do assinante
+  void mostrar_assinaturas(Assinatura * r) {
+
+    // Verifica se o nó atual não é nulo
+    if (r != NULL) {
+
+      // Percorre a subárvore da esquerda (CPFs menores)
+      mostrar_assinaturas(r->esq);
+
+      // Exibe os dados da assinatura atual
       printf("\n----------------------------\n");
       printf("CPF do assinante: %s\n", r->CPF);
       printf("Codigo da forma: %d\n", r->cod_forma);
-
       printf("Data da assinatura: %02d/%02d/%d\n", r->data_assinatura.dia,
              r->data_assinatura.mes, r->data_assinatura.ano);
 
@@ -621,164 +655,196 @@ void mostrar_assinaturas_por_forma(Assinatura *r, int cod_forma) {
              r->data_vencimento.mes, r->data_vencimento.ano);
 
       printf("Valor: %.2f\n", r->valor);
+
+      // Percorre a subárvore da direita (CPFs maiores)
+      mostrar_assinaturas(r->dir);
+    }
+  }
+
+  // Função que mostra todas as assinaturas de uma determinada forma
+  // Percorre a árvore em ordem e filtra pelo código da forma
+  void mostrar_assinaturas_por_forma(Assinatura * r, int cod_forma) {
+
+    // Verifica se o nó atual existe
+    if (r != NULL) {
+
+      // Percorre a subárvore da esquerda
+      mostrar_assinaturas_por_forma(r->esq, cod_forma);
+
+      // Verifica se a assinatura atual pertence à forma desejada
+      if (r->cod_forma == cod_forma) {
+
+        // Exibe os dados da assinatura
+        printf("\n----------------------------\n");
+        printf("CPF do assinante: %s\n", r->CPF);
+        printf("Codigo da forma: %d\n", r->cod_forma);
+
+        printf("Data da assinatura: %02d/%02d/%d\n", r->data_assinatura.dia,
+               r->data_assinatura.mes, r->data_assinatura.ano);
+
+        printf("Data de vencimento: %02d/%02d/%d\n", r->data_vencimento.dia,
+               r->data_vencimento.mes, r->data_vencimento.ano);
+
+        printf("Valor: %.2f\n", r->valor);
+      }
+
+      // Percorre a subárvore da direita
+      mostrar_assinaturas_por_forma(r->dir, cod_forma);
+    }
+  }
+
+  // Função responsável por mostrar todas as formas de assinatura cadastradas
+  // Percorre a lista encadeada de formas e exibe os dados de cada nó
+  void mostrar_formas(Forma_assinatura * lista) {
+
+    // Ponteiro auxiliar para percorrer a lista
+    Forma_assinatura *aux = lista;
+
+    // Percorre a lista até o final (NULL)
+    while (aux != NULL) {
+
+      // Exibe os dados da forma de assinatura atual
+      printf("\n----------------------------\n");
+      printf("Codigo da forma: %d\n", aux->cod_forma);
+      printf("Quantidade de livros mensais: %d\n", aux->num_livros);
+      printf("Quantidade de generos mensais: %d\n", aux->num_generos);
+      printf("Tipo de encadernacao: %s\n", aux->tipo);
+      printf("Valor mensal: %.2f\n", aux->valor_mes);
+      printf("Valor anual: %.2f\n", aux->valor_ano);
+
+      // Avança para o próximo nó da lista
+      aux = aux->prox;
+    }
+  }
+
+  // Função responsável por mostrar todos os gêneros cadastrados
+  // Percorre a lista estática (vetor) de gêneros utilizando um índice
+  void mostrar_generos(Genero generos[], int qtdGeneros) {
+
+    int i;
+
+    // Verifica se existe algum gênero cadastrado
+    if (qtdGeneros > 0) {
+
+      // Percorre o vetor de gêneros
+      for (i = 0; i < qtdGeneros; i++) {
+
+        // Exibe os dados do gênero atual
+        printf("\n----------------------------\n");
+        printf("Codigo do genero: %d\n", generos[i].cod_genero);
+        printf("Nome do genero: %s\n", generos[i].nome);
+      }
+
+    } else {
+      // Caso não existam gêneros cadastrados
+      printf("Nenhum genero cadastrado.\n");
+    }
+  }
+
+  // Função que busca uma forma de assinatura na lista pelo código
+  Forma_assinatura *buscar_forma_no(Forma_assinatura * lista, int cod) {
+
+    Forma_assinatura *aux = lista;
+
+    // Percorre a lista até encontrar ou chegar no final
+    while (aux != NULL && aux->cod_forma != cod) {
+      aux = aux->prox;
     }
 
-    // Percorre a subárvore da direita
-    mostrar_assinaturas_por_forma(r->dir, cod_forma);
+    return aux;
   }
-}
 
-// Função responsável por mostrar todas as formas de assinatura cadastradas
-// Percorre a lista encadeada de formas e exibe os dados de cada nó
-void mostrar_formas(Forma_assinatura *lista) {
+  // Função que mostra todos os gêneros assinados pelos usuários
+  // Percorre a árvore de assinaturas e, para cada assinatura,
+  // busca a forma correspondente e exibe seus gêneros
+  void mostrar_generos_assinados(Assinatura * r,
+                                 Forma_assinatura * lista_formas) {
 
-  // Ponteiro auxiliar para percorrer a lista
-  Forma_assinatura *aux = lista;
+    Forma_assinatura *forma;
+    int i;
 
-  // Percorre a lista até o final (NULL)
-  while (aux != NULL) {
+    // Verifica se o nó atual da árvore existe
+    if (r != NULL) {
 
-    // Exibe os dados da forma de assinatura atual
-    printf("\n----------------------------\n");
-    printf("Codigo da forma: %d\n", aux->cod_forma);
-    printf("Quantidade de livros mensais: %d\n", aux->num_livros);
-    printf("Quantidade de generos mensais: %d\n", aux->num_generos);
-    printf("Tipo de encadernacao: %s\n", aux->tipo);
-    printf("Valor mensal: %.2f\n", aux->valor_mes);
-    printf("Valor anual: %.2f\n", aux->valor_ano);
+      // Percorre a subárvore da esquerda
+      mostrar_generos_assinados(r->esq, lista_formas);
 
-    // Avança para o próximo nó da lista
-    aux = aux->prox;
+      // Busca a forma de assinatura correspondente ao código
+      forma = buscar_forma(lista_formas, r->cod_forma);
+
+      // Verifica se a forma foi encontrada
+      if (forma != NULL) {
+
+        printf("\n----------------------------\n");
+        printf("CPF do assinante: %s\n", r->CPF);
+        printf("Generos assinados:\n");
+
+        // Percorre os gêneros da forma
+        for (i = 0; i < forma->num_generos; i++) {
+          printf("- %s\n", forma->generos[i]);
+        }
+      }
+
+      // Percorre a subárvore da direita
+      mostrar_generos_assinados(r->dir, lista_formas);
+    }
   }
-}
 
-// Função responsável por mostrar todos os gêneros cadastrados
-// Percorre a lista estática (vetor) de gêneros utilizando um índice
-void mostrar_generos(Genero generos[], int qtdGeneros) {
+  // Função que mostra todos os livros de um determinado gênero
+  // Busca o gênero pelo código e, se encontrado,
+  // exibe os livros associados a ele
+  void mostrar_livros_por_genero(Genero generos[], int qtdGeneros, int cod) {
 
-  int i;
-
-  // Verifica se existe algum gênero cadastrado
-  if (qtdGeneros > 0) {
+    int i = 0;
+    int achou = 0;
 
     // Percorre o vetor de gêneros
-    for (i = 0; i < qtdGeneros; i++) {
+    while (i < qtdGeneros && achou == 0) {
 
-      // Exibe os dados do gênero atual
-      printf("\n----------------------------\n");
-      printf("Codigo do genero: %d\n", generos[i].cod_genero);
-      printf("Nome do genero: %s\n", generos[i].nome);
-    }
+      // Verifica se o código do gênero é o desejado
+      if (generos[i].cod_genero == cod) {
 
-  } else {
-    // Caso não existam gêneros cadastrados
-    printf("Nenhum genero cadastrado.\n");
-  }
-}
+        achou = 1;
 
-// Função que busca uma forma de assinatura na lista pelo código
-Forma_assinatura *buscar_forma_no(Forma_assinatura *lista, int cod) {
+        printf("\nGenero: %s\n", generos[i].nome);
 
-  Forma_assinatura *aux = lista;
+        // Verifica se existem livros cadastrados
+        if (generos[i].end_livro != NULL) {
 
-  // Percorre a lista até encontrar ou chegar no final
-  while (aux != NULL && aux->cod_forma != cod) {
-    aux = aux->prox;
-  }
+          // Chama função que mostra a árvore de livros
+          mostrar_livros(generos[i].end_livro);
 
-  return aux;
-}
-
-// Função que mostra todos os gêneros assinados pelos usuários
-// Percorre a árvore de assinaturas e, para cada assinatura,
-// busca a forma correspondente e exibe seus gêneros
-void mostrar_generos_assinados(Assinatura *r, Forma_assinatura *lista_formas) {
-
-  Forma_assinatura *forma;
-  int i;
-
-  // Verifica se o nó atual da árvore existe
-  if (r != NULL) {
-
-    // Percorre a subárvore da esquerda
-    mostrar_generos_assinados(r->esq, lista_formas);
-
-    // Busca a forma de assinatura correspondente ao código
-    forma = buscar_forma(lista_formas, r->cod_forma);
-
-    // Verifica se a forma foi encontrada
-    if (forma != NULL) {
-
-      printf("\n----------------------------\n");
-      printf("CPF do assinante: %s\n", r->CPF);
-      printf("Generos assinados:\n");
-
-      // Percorre os gêneros da forma
-      for (i = 0; i < forma->num_generos; i++) {
-        printf("- %s\n", forma->generos[i]);
+        } else {
+          printf("Nao ha livros cadastrados para este genero.\n");
+        }
       }
+
+      i++;
     }
 
-    // Percorre a subárvore da direita
-    mostrar_generos_assinados(r->dir, lista_formas);
+    // Caso não encontre o gênero
+    if (achou == 0) {
+      printf("Genero nao encontrado.\n");
+    }
   }
-}
 
-// Função que mostra todos os livros de um determinado gênero
-// Busca o gênero pelo código e, se encontrado,
-// exibe os livros associados a ele
-void mostrar_livros_por_genero(Genero generos[], int qtdGeneros, int cod) {
+  // Função recursiva para buscar CPF na árvore
+  // e mostrar a data de vencimento
+  void mostrar_vencimento(Assinatura * raiz, char cpf[]) {
 
-  int i = 0;
-  int achou = 0;
+    if (raiz != NULL) {
 
-  // Percorre o vetor de gêneros
-  while (i < qtdGeneros && achou == 0) {
+      // Verifica se encontrou o CPF
+      if (strcmp(raiz->CPF, cpf) == 0) {
 
-    // Verifica se o código do gênero é o desejado
-    if (generos[i].cod_genero == cod) {
-
-      achou = 1;
-
-      printf("\nGenero: %s\n", generos[i].nome);
-
-      // Verifica se existem livros cadastrados
-      if (generos[i].end_livro != NULL) {
-
-        // Chama função que mostra a árvore de livros
-        mostrar_livros(generos[i].end_livro);
-
-      } else {
-        printf("Nao ha livros cadastrados para este genero.\n");
+        printf("\nCPF: %s\n", raiz->CPF);
+        printf("Data de vencimento: %s\n", raiz->data_vencimento);
       }
+
+      // Percorre subárvore esquerda
+      mostrar_vencimento(raiz->esq, cpf);
+
+      // Percorre subárvore direita
+      mostrar_vencimento(raiz->dir, cpf);
     }
-
-    i++;
   }
-
-  // Caso não encontre o gênero
-  if (achou == 0) {
-    printf("Genero nao encontrado.\n");
-  }
-}
-
-// Função recursiva para buscar CPF na árvore
-// e mostrar a data de vencimento
-void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
-
-  if (raiz != NULL) {
-
-    // Verifica se encontrou o CPF
-    if (strcmp(raiz->CPF, cpf) == 0) {
-
-      printf("\nCPF: %s\n", raiz->CPF);
-      printf("Data de vencimento: %s\n", raiz->data_vencimento);
-    }
-
-    // Percorre subárvore esquerda
-    mostrar_vencimento(raiz->esq, cpf);
-
-    // Percorre subárvore direita
-    mostrar_vencimento(raiz->dir, cpf);
-  }
-}

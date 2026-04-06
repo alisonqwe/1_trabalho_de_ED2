@@ -1,6 +1,7 @@
 #ifndef ARVORE
 #define ARVORE
 
+# define MAX 100
 
 typedef struct assinatura Assinatura; 
 
@@ -13,6 +14,8 @@ typedef  struct forma_assinatura Forma_assinatura;
 typedef struct livro Livro ; 
 
 typedef struct data Data ; 
+
+typedef struct lista_generos Lista_generos;
 
 
 // Está faltando as funções: iv;
@@ -67,6 +70,20 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
 // ------------------------------------------------------------
 
 
+// ------------------------------------------------------------
+// iv) Cadastrar Gêneros: 
+
+  void iniciar_lista(Lista_generos **);
+  int buscar_genero(Lista_generos *, int );
+  int ler_dados_generos(char **, int, Lista_generos *);
+  Genero *criar_genero(int , Livro *);
+
+  int cadastra_genero(Lista_generos*, char **);
+
+// ------------------------------------------------------------
+
+
+
 
 // ------------------------------------------------------------
 // v) Cadastrar Livros
@@ -74,9 +91,12 @@ Livro *criar_livro(int,char *,char *,char *, int,int);
 
 int buscar_livros(Livro *,int );
 
-void ler_dados_livro(int*,char *,char *,char *, int*,int*);
+void ler_dados_livro(int*,char *,char *,char *, int*,int*,int *);
 
 int Cadastrar_Livros(Livro **, Livro *);
+
+
+int cadastra_livro_genero(Livro * , int , Lista_generos **);
 
 // ------------------------------------------------------------
 

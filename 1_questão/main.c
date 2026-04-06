@@ -3,12 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MAX 100
+
 int main() {
   Forma_assinatura *Raiz_forma;
   Usuario *Raiz_use, *usuario;
-  Livro *Raiz_liv, *livro;
+  Livro  *livro;
+  Lista_generos *Lista_estatica_generos;
+  Genero *genero;
   Assinatura *Raiz_ass, *assinatura;
-  Raiz_use = NULL, usuario = NULL, Raiz_liv = NULL, livro = NULL,
+  Raiz_use = NULL, usuario = NULL, livro = NULL,genero = NULL,Lista_estatica_generos =NULL,
   Raiz_ass = NULL, assinatura = NULL, Raiz_forma = NULL;
 
   char nome[100], cpf[12], endereco[100], titulo[100], autor[100], editora[100];
@@ -16,7 +20,9 @@ int main() {
   data = NULL, data_venc = NULL, data_ass = NULL;
 
   float valor;
-  int menu, isbn, ano, edicao, cod;
+  int menu, isbn, ano, edicao, cod, cod_genero;
+
+  iniciar_lista(&Lista_estatica_generos);
 
   while (1) {
     printf("\nMENU:\n");
@@ -61,16 +67,16 @@ int main() {
 
       break;
     case 3:
-      ler_dados_livro(&isbn, titulo, autor, editora, &edicao, &ano);
+      ler_dados_livro(&isbn, titulo, autor, editora, &edicao, &ano,&cod_genero);
       livro = criar_livro(isbn, titulo, autor, editora, edicao, ano);
-      Cadastrar_Livros(&Raiz_liv, livro);
+      cadastra_livro_genero(livro, cod_genero, &Lista_estatica_generos);
 
       break;
 
     case 5:
       printf("Saindo...\n");
       free(Raiz_use);
-      free(Raiz_liv);
+      
       break;
 
     default:
