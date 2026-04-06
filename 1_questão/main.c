@@ -8,12 +8,13 @@
 int main() {
   Forma_assinatura *Raiz_forma;
   Usuario *Raiz_use, *usuario;
-  Livro  *livro;
+  Livro *livro;
   Lista_generos *Lista_estatica_generos;
   Genero *genero;
   Assinatura *Raiz_ass, *assinatura;
-  Raiz_use = NULL, usuario = NULL, livro = NULL,genero = NULL,Lista_estatica_generos =NULL,
-  Raiz_ass = NULL, assinatura = NULL, Raiz_forma = NULL;
+  Raiz_use = NULL, usuario = NULL, livro = NULL, genero = NULL,
+  Lista_estatica_generos = NULL, Raiz_ass = NULL, assinatura = NULL,
+  Raiz_forma = NULL;
 
   char nome[100], cpf[12], endereco[100], titulo[100], autor[100], editora[100];
   Data *data, *data_ass, *data_venc;
@@ -67,16 +68,24 @@ int main() {
 
       break;
     case 3:
-      ler_dados_livro(&isbn, titulo, autor, editora, &edicao, &ano,&cod_genero);
+      ler_dados_livro(&isbn, titulo, autor, editora, &edicao, &ano,
+                      &cod_genero);
       livro = criar_livro(isbn, titulo, autor, editora, edicao, ano);
-      cadastra_livro_genero(livro, cod_genero, &Lista_estatica_generos);
+      if (cadastra_livro_genero(livro, cod_genero, &Lista_estatica_generos) ==
+          1) {
+
+        printf("\nLivro cadastrado com sucesso!\n");
+
+      } else {
+        printf("\nERRO!\n");
+      }
 
       break;
 
     case 5:
       printf("Saindo...\n");
       free(Raiz_use);
-      
+
       break;
 
     default:

@@ -18,7 +18,7 @@ typedef struct data Data ;
 typedef struct lista_generos Lista_generos;
 
 
-// Está faltando as funções: iv;
+// Está faltando as função: iv;
 
 
 
