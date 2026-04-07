@@ -32,8 +32,7 @@ struct forma_assinatura {
   int cod_forma;
   int num_livros;
   int num_generos;
-  char generos[10][50]; // gêneros escolhidos
-  char *tipo;           // encadernação
+  char *tipo;           
   float valor_mes;
   float valor_ano;
   Forma_assinatura *prox;
