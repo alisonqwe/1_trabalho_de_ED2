@@ -76,9 +76,9 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
   void iniciar_lista(Lista_generos **);
   int buscar_genero(Lista_generos *, int );
   int ler_dados_generos(char **, int, Lista_generos *);
-  Genero *criar_genero(int , Livro *);
+  Genero criar_genero(int , Livro *);
 
-  int cadastra_genero(Lista_generos*, char **);
+  int cadastra_genero(Lista_generos*, char *);
 
 // ------------------------------------------------------------
 
@@ -91,7 +91,7 @@ Livro *criar_livro(int,char *,char *,char *, int,int);
 
 int buscar_livros(Livro *,int );
 
-void ler_dados_livro(int*,char *,char *,char *, int*,int*,int *);
+void ler_dados_livro(int*,char *,char *,char *, int*,int*,int *, Livro*);
 
 int Cadastrar_Livros(Livro **, Livro *);
 
