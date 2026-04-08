@@ -32,6 +32,7 @@ struct forma_assinatura {
   int cod_forma;
   int num_livros;
   int num_generos;
+  char generos[10][50];
   char *tipo;
   float valor_mes;
   float valor_ano;
@@ -163,165 +164,170 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
   return user;
 }
 
-// função que vai adicionar o objeto usuario criada na arvore de usuarios
-int cadastra_assinates(Usuario **user, Usuario *usuario) {
+// Função para cadastrar assinantes em uma árvore binária de busca (BST)
+// A árvore é organizada pelo CPF (ordem alfabética via strcmp)
+int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
 
-  int sucesso = 0;
-  if (buscar_usuario(*user, usuario->CPF) != 1) {
-
-    if ((*user) == NULL) {
-
-      if (usuario != NULL) {
-        *user = usuario;
-        sucesso = 1;
-      }
-
-    } else if (strcmp(usuario->CPF, (*user)->CPF) < 0) {
-      sucesso = cadastra_assinates(&((*user)->esq), usuario);
-
-    } else if (strcmp(usuario->CPF, (*user)->CPF) > 0) {
-      sucesso = cadastra_assinates(&((*user)->dir), usuario);
-    } else {
-      sucesso = 0;
+    // Caso base: se a árvore estiver vazia, insere o novo usuário na raiz
+    if (*raiz == NULL) {
+        *raiz = novo;
+        return 1; // sucesso na inserção
     }
-  }
 
-  return sucesso;
+    // Compara o CPF do novo usuário com o CPF do nó atual
+    // Se for menor, deve ir para a subárvore esquerda
+    if (strcmp(novo->CPF, (*raiz)->CPF) < 0) {
+        return cadastrar_assinantes(&((*raiz)->esq), novo);
+    }
+    // Se for maior, deve ir para a subárvore direita
+    else if (strcmp(novo->CPF, (*raiz)->CPF) > 0) {
+        return cadastrar_assinantes(&((*raiz)->dir), novo);
+    }
+    // Se for igual, já existe um usuário com esse CPF
+    else {
+        return 0; // não permite cadastro duplicado
+    }
 }
 // -----------------------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------------------
 
-// ii) Cadastrar Forma de Assinaturas:
+// ii) Cadastrar Forma de Assinaturas
+
 // Função responsável por ler os dados da forma de assinatura
 void ler_dados_forma(int *cod, int *num_livros, int *num_generos,
-                     char generos[][50], char **tipo, float *valor_mes,
-                     float *valor_ano) {
+                    char generos[][50], char **tipo,
+                    float *valor_mes, float *valor_ano) {
 
-  int i;
+    int i;
 
-  printf("Codigo da forma: ");
-  scanf("%d", cod);
+    printf("Codigo da forma: ");
+    scanf("%d", cod);
 
-  printf("Quantidade de livros mensais: ");
-  scanf("%d", num_livros);
+    printf("Quantidade de livros mensais: ");
+    scanf("%d", num_livros);
 
-  printf("Quantidade de generos: ");
-  scanf("%d", num_generos);
+    printf("Quantidade de generos: ");
+    scanf("%d", num_generos);
 
-  // Leitura dos gêneros
-  i = 0;
-  while (i < *num_generos) {
+    // ⚠️ Validação simples (evita estourar o vetor)
+    if (*num_generos > 10) {
+        printf("Maximo de 10 generos permitido.\n");
+        *num_generos = 10;
+    }
 
-    printf("Digite o genero %d: ", i + 1);
-    scanf("%s", generos[i]);
+    // Leitura dos gêneros
+    for (i = 0; i < *num_generos; i++) {
+        printf("Digite o genero %d: ", i + 1);
+        scanf("%49s", generos[i]); // evita overflow
+    }
 
-    i++;
-  }
+    // Aloca memória para tipo (encadernação)
+    *tipo = (char *) malloc(30 * sizeof(char));
 
-  // Aloca memória para tipo (encadernação)
-  *tipo = (char *)malloc(30 * sizeof(char));
+    printf("Tipo de encadernacao: ");
+    scanf("%29s", *tipo); // evita overflow
 
-  printf("Tipo de encadernacao: ");
-  scanf("%s", *tipo);
+    printf("Valor mensal: ");
+    scanf("%f", valor_mes);
 
-  printf("Valor mensal: ");
-  scanf("%f", valor_mes);
-
-  printf("Valor anual: ");
-  scanf("%f", valor_ano);
+    printf("Valor anual: ");
+    scanf("%f", valor_ano);
 }
+
 
 // Função que verifica se já existe uma forma com o código informado
 int buscar_forma(Forma_assinatura *lista, int cod) {
 
-  int achou = 0;
-
-  while (lista != NULL && achou == 0) {
-
-    if (lista->cod_forma == cod) {
-      achou = 1;
+    while (lista != NULL) {
+        if (lista->cod_forma == cod) {
+            return 1; // achou
+        }
+        lista = lista->prox;
     }
 
-    lista = lista->prox;
-  }
-
-  return achou;
+    return 0; // não achou
 }
+
 
 // Cria um novo nó de forma de assinatura
 Forma_assinatura *criar_forma(int cod, int num_livros, int num_generos,
-                              char generos[][50], char *tipo, float valor_mes,
-                              float valor_ano) {
+                             char generos[][50], char *tipo,
+                             float valor_mes, float valor_ano) {
 
-  Forma_assinatura *novo;
-  int i;
+    Forma_assinatura *novo;
+    int i;
 
-  novo = (Forma_assinatura *)malloc(sizeof(Forma_assinatura));
+    novo = (Forma_assinatura *) malloc(sizeof(Forma_assinatura));
 
-  novo->cod_forma = cod;
-  novo->num_livros = num_livros;
-  novo->num_generos = num_generos;
+    if (novo == NULL) {
+        printf("Erro de alocacao!\n");
+        return NULL;
+    }
 
-  // Copia os gêneros
-  i = 0;
-  while (i < num_generos) {
-    strcpy(novo->generos[i], generos[i]);
-    i++;
-  }
+    novo->cod_forma = cod;
+    novo->num_livros = num_livros;
+    novo->num_generos = num_generos;
 
-  novo->tipo = tipo;
-  novo->valor_mes = valor_mes;
-  novo->valor_ano = valor_ano;
+    // Copia os gêneros
+    for (i = 0; i < num_generos; i++) {
+        strcpy(novo->generos[i], generos[i]);
+    }
 
-  novo->prox = NULL;
+    novo->tipo = tipo; // já está alocado
+    novo->valor_mes = valor_mes;
+    novo->valor_ano = valor_ano;
 
-  return novo;
+    novo->prox = NULL;
+
+    return novo;
 }
+
 
 // Função principal para cadastrar forma de assinatura
 void cadastrar_forma(Forma_assinatura **lista, Genero generos[],
                      int qtdGeneros) {
 
-  int cod, num_livros, num_generos;
-  float valor_mes, valor_ano;
+    int cod, num_livros, num_generos;
+    float valor_mes, valor_ano;
 
-  char tipo[30];
-  char *tipo_ptr;
-  char generos_escolhidos[10][50];
+    char *tipo_ptr;
+    char generos_escolhidos[10][50];
 
-  // Verifica se há gêneros cadastrados
-  if (qtdGeneros > 0) {
-
-    // Lê os dados
-    ler_dados_forma(&cod, &num_livros, &num_generos, generos_escolhidos,
-                    &tipo_ptr, &valor_mes, &valor_ano);
-
-    // Verifica duplicidade
-    if (!buscar_forma(*lista, cod)) {
-
-      Forma_assinatura *novo;
-
-      novo = criar_forma(cod, num_livros, num_generos, generos_escolhidos,
-                         tipo_ptr, valor_mes, valor_ano);
-
-      // Insere no início da lista
-      novo->prox = *lista;
-      *lista = novo;
-
-      printf("Forma cadastrada com sucesso!\n");
-
-    } else {
-
-      printf("Codigo ja existente.\n");
-
-      // Libera memória do tipo alocado
-      free(tipo_ptr);
+    // ✔ Verifica se há gêneros cadastrados (exigência do enunciado)
+    if (qtdGeneros <= 0) {
+        printf("Cadastre pelo menos um genero antes.\n");
+        return;
     }
 
-  } else {
-    printf("Cadastre pelo menos um genero antes.\n");
-  }
+    // Lê os dados
+    ler_dados_forma(&cod, &num_livros, &num_generos,
+                    generos_escolhidos, &tipo_ptr,
+                    &valor_mes, &valor_ano);
+
+    // ✔ Verifica duplicidade
+    if (buscar_forma(*lista, cod)) {
+        printf("Codigo ja existente.\n");
+        free(tipo_ptr); // evita vazamento de memória
+        return;
+    }
+
+    Forma_assinatura *novo;
+
+    novo = criar_forma(cod, num_livros, num_generos,
+                       generos_escolhidos, tipo_ptr,
+                       valor_mes, valor_ano);
+
+    if (novo == NULL) {
+        free(tipo_ptr);
+        return;
+    }
+
+    // ✔ Insere no início da lista
+    novo->prox = *lista;
+    *lista = novo;
+
+    printf("Forma cadastrada com sucesso!\n");
 }
 // -----------------------------------------------------------------------------------------
 

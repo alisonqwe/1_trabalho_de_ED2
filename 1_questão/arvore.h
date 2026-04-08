@@ -32,7 +32,7 @@ int verificar_cpf(char *);
 
 Usuario *criar_usuario(char *, char *, char*, Data*);
 
-int cadastra_assinates(Usuario **, Usuario *);
+int cadastrar_assinantes(Usuario **, Usuario *);
 // ------------------------------------------------------------
 
 

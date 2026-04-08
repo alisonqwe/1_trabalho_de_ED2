@@ -42,7 +42,7 @@ int main() {
 
       ler_dados_usuario(cpf, nome, endereco, &data);
       usuario = criar_usuario(nome, cpf, endereco, data);
-      if (cadastra_assinates(&Raiz_use, usuario) == 1) {
+      if (cadastrar_assinantes(&Raiz_use, usuario) == 1) {
 
         printf("\nAssinante cadastrado com sucesso!\n");
 
