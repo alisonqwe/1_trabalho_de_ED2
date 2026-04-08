@@ -38,13 +38,13 @@ int cadastrar_assinantes(Usuario **, Usuario *);
 // ------------------------------------------------------------
 // ii) Cadastrar Formas de Assinatura:
 
-void ler_dados_forma(int *, int *, int *, char [][50], char **, float *, float *);
+int ler_dados_forma(int *, int *,Lista_generos *lista,Lista_generos *r,char *, float *, float *, Forma_assinatura *);
 
-int buscar_forma(Forma_assinatura *, int);
+Forma_assinatura* buscar_forma(Forma_assinatura *, int);
 
-Forma_assinatura *criar_forma(int, int, int, char [][50], char *, float, float);
+Forma_assinatura *criar_forma(int, int, Lista_generos *, char *, float, float);
 
-void cadastrar_forma(Forma_assinatura **, Genero *, int);
+int cadastrar_forma(Forma_assinatura **, Lista_generos *);
 // ------------------------------------------------------------
 
 

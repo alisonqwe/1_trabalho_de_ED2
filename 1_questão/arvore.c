@@ -32,7 +32,7 @@ struct forma_assinatura {
   int cod_forma;
   int num_livros;
   int num_generos;
-  char generos[10][50];
+  Lista_generos *lista_generos_assinados;
   char *tipo;
   float valor_mes;
   float valor_ano;
@@ -195,68 +195,82 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
 // ii) Cadastrar Forma de Assinaturas
 
 // Função responsável por ler os dados da forma de assinatura
-void ler_dados_forma(int *cod, int *num_livros, int *num_generos,
-                     char generos[][50], char **tipo, float *valor_mes,
-                     float *valor_ano) {
+int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
+                    Lista_generos *r, char *tipo, float *valor_mes,
+                    float *valor_ano, Forma_assinatura *raiz) {
 
-  int i;
+  int cod_genero, sucesso = 1;
 
   printf("Codigo da forma: ");
   scanf("%d", cod);
 
-  printf("Quantidade de livros mensais: ");
-  scanf("%d", num_livros);
+  if (buscar_forma(raiz, *cod) != NULL) {
 
-  printf("Quantidade de generos: ");
-  scanf("%d", num_generos);
+    printf("Quantidade de livros mensais: ");
+    scanf("%d", num_livros);
 
-  // ⚠️ Validação simples (evita estourar o vetor)
-  if (*num_generos > 10) {
-    printf("Maximo de 10 generos permitido.\n");
-    *num_generos = 10;
+    iniciar_lista(&lista_generos);
+
+    printf("Quantidade de generos: ");
+    scanf("%d", &lista_generos->quant);
+
+    if (lista_generos->quant < r->quant) {
+
+      for (int i = 0; i < lista_generos->quant; i++) {
+        printf("Digite codigo do genero %d: ", i + 1);
+        scanf("%d", &cod_genero);
+
+        while (buscar_genero(r, cod_genero) != -1) {
+          printf(
+              " codigo do genero digitado não encotrado, tente novamente %d: ",
+              i + 1);
+          scanf("%d", &cod_genero);
+        }
+
+        lista_generos->generos[i] = r->generos[buscar_genero(r, cod_genero)];
+      }
+
+    } else {
+      sucesso = 0;
+    }
+
+    printf("Tipo de encadernacao: ");
+    scanf("%99[^\n]", tipo);
+    getchar();
+
+    printf("Valor mensal: ");
+    scanf("%f", valor_mes);
+
+    printf("Valor anual: ");
+    scanf("%f", valor_ano);
+
+  } else {
+    sucesso = 0;
   }
 
-  // Leitura dos gêneros
-  for (i = 0; i < *num_generos; i++) {
-    printf("Digite o genero %d: ", i + 1);
-    scanf("%49s", generos[i]); // evita overflow
-  }
-
-  // Aloca memória para tipo (encadernação)
-  *tipo = (char *)malloc(30 * sizeof(char));
-
-  printf("Tipo de encadernacao: ");
-  scanf("%29s", *tipo); // evita overflow
-
-  printf("Valor mensal: ");
-  scanf("%f", valor_mes);
-
-  printf("Valor anual: ");
-  scanf("%f", valor_ano);
+  return sucesso;
 }
 
 // Função que verifica se já existe uma forma com o código informado
-int buscar_forma(Forma_assinatura *lista, int cod) {
- int achou =0;
+Forma_assinatura *buscar_forma(Forma_assinatura *lista, int cod) {
+  Forma_assinatura *forma;
+  forma = NULL;
   while (lista != NULL) {
     if (lista->cod_forma == cod) {
-      achou=1; // achou
+      forma = lista;
     }
     lista = lista->prox;
   }
 
-  return achou; // não achou
+  return forma; // não achou
 }
 
 // Cria um novo nó de forma de assinatura
-Forma_assinatura *criar_forma(int cod, int num_livros, int num_generos,
-                              char generos[][50], char *tipo, float valor_mes,
-                              float valor_ano) {
+Forma_assinatura *criar_forma(int cod, int num_livros,
+                              Lista_generos *lista_generos, char *tipo,
+                              float valor_mes, float valor_ano) {
 
-  Forma_assinatura *novo;
-  int i;
-
-  novo = (Forma_assinatura *)malloc(sizeof(Forma_assinatura));
+  Forma_assinatura *novo = (Forma_assinatura *)malloc(sizeof(Forma_assinatura));
 
   if (novo == NULL) {
     printf("Erro de alocacao!\n");
@@ -265,14 +279,11 @@ Forma_assinatura *criar_forma(int cod, int num_livros, int num_generos,
 
   novo->cod_forma = cod;
   novo->num_livros = num_livros;
-  novo->num_generos = num_generos;
+  novo->lista_generos_assinados = lista_generos;
 
-  // Copia os gêneros
-  for (i = 0; i < num_generos; i++) {
-    strcpy(novo->generos[i], generos[i]);
-  }
+  novo->tipo = (char *)malloc(strlen(tipo) + 1);
 
-  novo->tipo = tipo; // já está alocado
+  novo->tipo = strcpy(novo->tipo, tipo);
   novo->valor_mes = valor_mes;
   novo->valor_ano = valor_ano;
 
@@ -282,47 +293,44 @@ Forma_assinatura *criar_forma(int cod, int num_livros, int num_generos,
 }
 
 // Função principal para cadastrar forma de assinatura
-void cadastrar_forma(Forma_assinatura **lista, Genero generos[],
-                     int qtdGeneros) {
+int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
 
-  int cod, num_livros, num_generos;
+  int cod, num_livros, sucesso = 1;
   float valor_mes, valor_ano;
 
-  char *tipo_ptr;
-  char generos_escolhidos[10][50];
+  Lista_generos *lista_generos;
+
+  char tipo[100];
 
   // ✔ Verifica se há gêneros cadastrados (exigência do enunciado)
-  if (qtdGeneros <= 0) {
-    printf("Cadastre pelo menos um genero antes.\n");
-    return;
+  if (raiz->quant > 0) {
+
+    if (ler_dados_forma(&cod, &num_livros, lista_generos, raiz, tipo,
+                        &valor_mes, &valor_ano, (*lista)) != 0) {
+
+    } else {
+      sucesso = 0;
+    }
+
+    Forma_assinatura *novo;
+    novo = NULL;
+
+    novo =
+        criar_forma(cod, num_livros, lista_generos, tipo, valor_mes, valor_ano);
+
+    if (novo == NULL) {
+      sucesso = 0;
+    }
+
+    // ✔ Insere no início da lista
+    novo->prox = *lista;
+    *lista = novo;
+
+  } else {
+    sucesso = 0;
   }
 
-  // Lê os dados
-  ler_dados_forma(&cod, &num_livros, &num_generos, generos_escolhidos,
-                  &tipo_ptr, &valor_mes, &valor_ano);
-
-  // ✔ Verifica duplicidade
-  if (buscar_forma(*lista, cod)) {
-    printf("Codigo ja existente.\n");
-    free(tipo_ptr); // evita vazamento de memória
-    return;
-  }
-
-  Forma_assinatura *novo;
-
-  novo = criar_forma(cod, num_livros, num_generos, generos_escolhidos, tipo_ptr,
-                     valor_mes, valor_ano);
-
-  if (novo == NULL) {
-    free(tipo_ptr);
-    return;
-  }
-
-  // ✔ Insere no início da lista
-  novo->prox = *lista;
-  *lista = novo;
-
-  printf("Forma cadastrada com sucesso!\n");
+  return sucesso;
 }
 // -----------------------------------------------------------------------------------------
 
@@ -359,7 +367,7 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,
     printf("Codigo da forma: ");
     scanf("%d", cod);
 
-    if (buscar_forma(forma_ass, *cod) != 1) {
+    if (buscar_forma(forma_ass, *cod) != NULL) {
       printf("Usuario não possui uma lista de forma ainda!!!!\n");
       sucesso = 0;
 
@@ -819,10 +827,8 @@ void mostar_livros(Livro *l, int i) {
 // Percorre a lista estática (vetor) de gêneros utilizando um índice
 void mostrar_generos(Lista_generos *l) {
 
-  
-
   // Verifica se existe algum gênero cadastrado
-  if (l->quant!=0) {
+  if (l->quant != 0) {
 
     // Percorre o vetor de gêneros
     for (int i = 0; i < l->quant; i++) {
@@ -839,36 +845,30 @@ void mostrar_generos(Lista_generos *l) {
   }
 }
 
-// Função que busca uma forma de assinatura na lista pelo código
-Forma_assinatura *buscar_forma_no(Forma_assinatura *lista, int cod) {
-
-  Forma_assinatura *aux = lista;
-
-  // Percorre a lista até encontrar ou chegar no final
-  while (aux != NULL && aux->cod_forma != cod) {
-    aux = aux->prox;
-  }
-
-  return aux;
-}
-
 // Função que mostra todos os gêneros assinados pelos usuários
 // Percorre a árvore de assinaturas e, para cada assinatura,
 // busca a forma correspondente e exibe seus gêneros
+// truct assinatura {
+//   char *CPF;
+//   int cod_forma;
+//   Data data_assinatura;
+//   Data data_vencimento;
+//   float valor;
+//   Assinatura *dir;
+//   Assinatura *esq;
+// };
 void mostrar_generos_assinados(Assinatura *r, Forma_assinatura *lista_formas) {
 
+  int cod_forma;
   Forma_assinatura *forma;
-  int i;
 
   // Verifica se o nó atual da árvore existe
   if (r != NULL) {
 
-    // Percorre a subárvore da esquerda
     mostrar_generos_assinados(r->esq, lista_formas);
 
-    // Busca a forma de assinatura correspondente ao código
-    forma = buscar_forma(lista_formas, r->cod_forma);
-
+    cod_forma = r->cod_forma;
+    forma = buscar_forma(lista_formas, cod_forma);
     // Verifica se a forma foi encontrada
     if (forma != NULL) {
 
@@ -876,12 +876,8 @@ void mostrar_generos_assinados(Assinatura *r, Forma_assinatura *lista_formas) {
       printf("CPF do assinante: %s\n", r->CPF);
       printf("Generos assinados:\n");
 
-      // Percorre os gêneros da forma
-      for (i = 0; i < forma->num_generos; i++) {
-        printf("- %s\n", forma->generos[i]);
-      }
+      mostrar_generos(forma->lista_generos_assinados);
     }
-
     // Percorre a subárvore da direita
     mostrar_generos_assinados(r->dir, lista_formas);
   }
@@ -892,15 +888,13 @@ void mostrar_generos_assinados(Assinatura *r, Forma_assinatura *lista_formas) {
 // exibe os livros associados a ele
 void mostrar_livros_por_genero(Lista_generos *L, int cod) {
 
-  int i = 0, achou =0;
+  int i = 0, achou = 0;
 
-  while (i <= L->quant&&achou==0) {
+  while (i <= L->quant && achou == 0) {
 
     if (L->generos[i].cod_genero == cod) {
       mostar_livros(L->generos[i].end_livro, 1);
-      achou =1;
-      
-
+      achou = 1;
     }
   }
 }
@@ -926,5 +920,3 @@ void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
     mostrar_vencimento(raiz->dir, cpf);
   }
 }
-
-
