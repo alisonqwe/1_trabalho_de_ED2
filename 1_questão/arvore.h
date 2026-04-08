@@ -103,7 +103,7 @@ int cadastra_livro_genero(Livro * , int , Lista_generos **);
 
 // ------------------------------------------------------------
 
-
+void mostar_livros(Livro *, int );
 // ------------------------------------------------------------
 // vi) Mostrar todos assinantes cadastrados
 void mostrar_usuarios(Usuario *);
@@ -130,7 +130,7 @@ void mostrar_formas(Forma_assinatura *);
 
 // ------------------------------------------------------------
 // x) Mostrar todos os gêneros cadastrados
-void mostrar_generos(Genero *, int);
+void mostrar_generos(Lista_generos *);
 // ------------------------------------------------------------
 
 
@@ -144,7 +144,7 @@ void mostrar_generos_assinados(Assinatura *, Forma_assinatura *);
 
 // ------------------------------------------------------------
 // xii) Mostrar todos os livros de um determinado gênero
-void mostrar_livros_por_genero(Genero *, int, int);
+void mostrar_livros_por_genero(Lista_generos *, int);
 // ------------------------------------------------------------
 
 

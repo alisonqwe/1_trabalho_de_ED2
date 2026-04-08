@@ -237,15 +237,15 @@ void ler_dados_forma(int *cod, int *num_livros, int *num_generos,
 
 // Função que verifica se já existe uma forma com o código informado
 int buscar_forma(Forma_assinatura *lista, int cod) {
-
+ int achou =0;
   while (lista != NULL) {
     if (lista->cod_forma == cod) {
-      return 1; // achou
+      achou=1; // achou
     }
     lista = lista->prox;
   }
 
-  return 0; // não achou
+  return achou; // não achou
 }
 
 // Cria um novo nó de forma de assinatura
@@ -459,20 +459,23 @@ void iniciar_lista(Lista_generos **L) {
   *L = (Lista_generos *)malloc(sizeof(Lista_generos));
   (*L)->quant = 0;
 }
-// função que vai buscar genero e devolver o sua posição no vertor, se não achar devolve -1
+// função que vai buscar genero e devolver o sua posição no vertor, se não achar
+// devolve -1
 int buscar_genero(Lista_generos *L, int cod) {
-  int achou = -1, i = 0;
+  int achou = -1, i = 0, parar = 0;
 
-  while (i <= L->quant && achou >= 0) {
+  while (i <= L->quant && parar == 0) {
 
     if (L->generos[i].cod_genero == cod) {
       achou = i;
+      parar = 1;
     }
   }
 
   return achou;
 }
-// função que vai verificar se o nome que o usuario esta dando para um genero, se ele ja exixte 
+// função que vai verificar se o nome que o usuario esta dando para um genero,
+// se ele ja exixte
 int verificar_nome_genero(Lista_generos *L, char *nome) {
 
   int i = 0, achou = 0;
@@ -489,7 +492,9 @@ int verificar_nome_genero(Lista_generos *L, char *nome) {
 
   return achou;
 }
-// função que vai ler o nome do genero que o usuario esta cadastrando e garantindo que esse genero ja possiu livros e que esse genero não tenha nome e nem que o nome seja repetifo
+// função que vai ler o nome do genero que o usuario esta cadastrando e
+// garantindo que esse genero ja possiu livros e que esse genero não tenha nome
+// e nem que o nome seja repetifo
 int ler_dados_generos(char *nome, int cod, Lista_generos *L) {
   int sucesso = -1, i;
   i = buscar_genero(L, cod);
@@ -536,13 +541,12 @@ void organizar_lista_generos(Lista_generos **L) {
 // função principal que vai cadastra o genero quando o usuario chamar no menu
 int cadastra_genero(Lista_generos **L, int cod, char *nome) {
 
-
   int sucesso = -1, i;
-  i = buscar_genero((*L),  cod);
+  i = buscar_genero((*L), cod);
 
   if (i >= 0) {
 
-    (*L)->generos[i].nome = (char *)malloc(sizeof(strlen(nome) + 1));
+    (*L)->generos[i].nome = (char *)malloc(strlen(nome) + 1);
     (*L)->generos[i].nome = strcpy((*L)->generos[i].nome, nome);
 
     sucesso = 1;
@@ -605,10 +609,10 @@ int buscar_livros(Livro *r, int isbn) {
       achou = 1;
 
     } else if (isbn < r->ISBN) {
-      achou = buscar_livros(r, isbn);
+      achou = buscar_livros(r->esq, isbn);
 
     } else if (isbn > r->ISBN) {
-      achou = buscar_livros(r, isbn);
+      achou = buscar_livros(r->dir, isbn);
     } else {
       achou = 0;
     }
@@ -622,9 +626,9 @@ Livro *criar_livro(int isbn, char *titulo, char *autor, char *editora,
 
   Livro *novo = (Livro *)malloc(sizeof(Livro));
 
-  novo->titulo = (char *)malloc(sizeof(strlen(titulo) + 1));
-  novo->autor = (char *)malloc(sizeof(strlen(autor) + 1));
-  novo->editora = (char *)malloc(sizeof(strlen(editora) + 1));
+  novo->titulo = (char *)malloc(strlen(titulo) + 1);
+  novo->autor = (char *)malloc(strlen(autor) + 1);
+  novo->editora = (char *)malloc(strlen(editora) + 1);
 
   strcpy(novo->titulo, titulo);
   strcpy(novo->autor, autor);
@@ -794,23 +798,39 @@ void mostrar_formas(Forma_assinatura *lista) {
     aux = aux->prox;
   }
 }
+void mostar_livros(Livro *l, int i) {
+
+  if (l != NULL) {
+
+    printf("\nDados do livro %d \n", i);
+    printf("ISBN : %d", l->ISBN);
+    printf("Titulo : %s", l->titulo);
+    printf("Autor : %s", l->autor);
+    printf("Editora : %s", l->editora);
+    printf("Edição : %d", l->edicao);
+    printf("Ano Publicação : %d", l->ano_publicacao);
+  }
+
+  mostar_livros(l->esq, i++);
+  mostar_livros(l->dir, i++);
+}
 
 // Função responsável por mostrar todos os gêneros cadastrados
 // Percorre a lista estática (vetor) de gêneros utilizando um índice
-void mostrar_generos(Genero generos[], int qtdGeneros) {
+void mostrar_generos(Lista_generos *l) {
 
-  int i;
+  
 
   // Verifica se existe algum gênero cadastrado
-  if (qtdGeneros > 0) {
+  if (l->quant!=0) {
 
     // Percorre o vetor de gêneros
-    for (i = 0; i < qtdGeneros; i++) {
+    for (int i = 0; i < l->quant; i++) {
 
       // Exibe os dados do gênero atual
       printf("\n----------------------------\n");
-      printf("Codigo do genero: %d\n", generos[i].cod_genero);
-      printf("Nome do genero: %s\n", generos[i].nome);
+      printf("Codigo do genero: %d\n", l->generos[i].cod_genero);
+      printf("Nome do genero: %s\n", l->generos[i].nome);
     }
 
   } else {
@@ -870,41 +890,20 @@ void mostrar_generos_assinados(Assinatura *r, Forma_assinatura *lista_formas) {
 // Função que mostra todos os livros de um determinado gênero
 // Busca o gênero pelo código e, se encontrado,
 // exibe os livros associados a ele
-void mostrar_livros_por_genero(Genero generos[], int qtdGeneros, int cod) {
+void mostrar_livros_por_genero(Lista_generos *L, int cod) {
 
-  int i = 0;
-  int achou = 0;
+  int i = 0, achou =0;
 
-  // Percorre o vetor de gêneros
-  while (i < qtdGeneros && achou == 0) {
+  while (i <= L->quant&&achou==0) {
 
-    // Verifica se o código do gênero é o desejado
-    if (generos[i].cod_genero == cod) {
+    if (L->generos[i].cod_genero == cod) {
+      mostar_livros(L->generos[i].end_livro, 1);
+      achou =1;
+      
 
-      achou = 1;
-
-      printf("\nGenero: %s\n", generos[i].nome);
-
-      // Verifica se existem livros cadastrados
-      if (generos[i].end_livro != NULL) {
-
-        // Chama função que mostra a árvore de livros
-        mostrar_livros(generos[i].end_livro);
-
-      } else {
-        printf("Nao ha livros cadastrados para este genero.\n");
-      }
     }
-
-    i++;
-  }
-
-  // Caso não encontre o gênero
-  if (achou == 0) {
-    printf("Genero nao encontrado.\n");
   }
 }
-
 // Função recursiva para buscar CPF na árvore
 // e mostrar a data de vencimento
 void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
@@ -915,9 +914,11 @@ void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
     if (strcmp(raiz->CPF, cpf) == 0) {
 
       printf("\nCPF: %s\n", raiz->CPF);
-      printf("Data de vencimento: %s\n", raiz->data_vencimento);
+      printf("Data de vencimento:\n");
+      printf("dia : %d \n", raiz->data_vencimento.dia);
+      printf("mês : %d \n", raiz->data_vencimento.mes);
+      printf("ano : %d \n", raiz->data_vencimento.ano);
     }
-
     // Percorre subárvore esquerda
     mostrar_vencimento(raiz->esq, cpf);
 
@@ -925,3 +926,5 @@ void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
     mostrar_vencimento(raiz->dir, cpf);
   }
 }
+
+
