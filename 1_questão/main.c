@@ -8,11 +8,11 @@
 int main() {
   Forma_assinatura *Raiz_forma;
   Usuario *Raiz_use, *usuario;
-  Livro * Raiz_liv ,*livro;
+  Livro *Raiz_liv, *livro;
   Lista_generos *Lista_estatica_generos;
   Genero *genero;
   Assinatura *Raiz_ass, *assinatura;
-  Raiz_use = NULL, usuario = NULL, livro = NULL,Raiz_liv=NULL, genero = NULL,
+  Raiz_use = NULL, usuario = NULL, livro = NULL, Raiz_liv = NULL, genero = NULL,
   Lista_estatica_generos = NULL, Raiz_ass = NULL, assinatura = NULL,
   Raiz_forma = NULL;
 
@@ -30,8 +30,9 @@ int main() {
     printf("1 - Cadastrar Assinantes\n");
     printf("2 - Cadastrar Assinaturas:\n");
     printf("3 -Cadastrar Livros\n");
-    printf("4- Mostrar usuario cadastrado\n");
-    printf("5- Sair\n");
+    printf("4 -Cadastra genero\n");
+    printf("5- Mostrar usuario cadastrado\n");
+    printf("6- Sair\n");
     printf("Opcao: ");
     scanf("%d", &menu);
 
@@ -68,34 +69,40 @@ int main() {
 
       break;
     case 3:
-      ler_dados_livro(&isbn, titulo, autor, editora, &edicao, &ano,
-                      &cod_genero,Raiz_liv);
+      ler_dados_livro(&isbn, titulo, autor, editora, &edicao, &ano, &cod_genero,
+                      Raiz_liv);
       livro = criar_livro(isbn, titulo, autor, editora, edicao, ano);
 
-
-      if (Cadastrar_Livros(&Raiz_liv, livro)==1) {
+      if (Cadastrar_Livros(&Raiz_liv, livro) == 1) {
 
         printf("Livro cirado e adicionado a arvore de livros\n");
 
-
         if (cadastra_livro_genero(livro, cod_genero, &Lista_estatica_generos) ==
-          1) {
+            1) {
 
-        printf("\nLivro cadastrado no genero ccom sucesso!\n");
+          printf("\nLivro cadastrado no genero ccom sucesso!\n");
 
         } else {
-        printf("\nERRO!\n");
+          printf("\nERRO!\n");
         }
 
-      
       } else {
         printf("\nERRO!\n");
-        }
+      }
 
-      
       break;
 
-    case 5:
+    case 4:
+
+      if (cadastra_genero(&Lista_estatica_generos) == 1) {
+        printf("\nGenero cadastrado com sucesso!\n");
+
+      } else {
+        printf("\nERRO!\n");
+      }
+      break;
+
+    case 6:
       printf("Saindo...\n");
       free(Raiz_use);
 

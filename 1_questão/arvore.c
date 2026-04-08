@@ -430,6 +430,7 @@ int buscar_assinaturas(Assinatura *raiz, char *cpf) {
 }
 
 int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
+  
   int sucesso = 0;
   if (buscar_assinaturas(*Raiz, nova->CPF) != 1) {
     if ((*Raiz) == NULL) {
@@ -471,16 +472,16 @@ int buscar_genero(Lista_generos *L, int cod) {
   return achou;
 }
 
-int ler_dados_generos(char **nome, int cod, Lista_generos *L) {
-  int sucesso = 0, i;
+int ler_dados_generos(char **nome, int *cod, Lista_generos *L) {
+  int sucesso = -1, i;
 
-  i = buscar_genero(L, cod);
-  if (i >= 0 && L->generos[i].end_livro != NULL) {
+  i = buscar_genero(L, *cod);
+  if (i >= 0 && L->generos[i].end_livro != NULL && L->generos[i].nome==NULL) {
 
     printf("Digite o nome do genero \n");
     scanf("%99[^\n]", *nome);
 
-    sucesso = 1;
+    sucesso = i;
   }
 
   return sucesso;
@@ -495,7 +496,31 @@ Genero criar_genero(int cod, Livro *L) {
   return G;
 }
 
-int cadastra_genero(Lista_generos *L, char *nome) {}
+int cadastra_genero(Lista_generos **L) {
+
+  char *nome;
+  int cod;
+  
+  int sucesso=-1,i;
+  i =ler_dados_generos(&nome, &cod, *L);
+
+  if (i>=0) {
+
+    (*L)->generos[i].nome =(char*)malloc(sizeof(strlen(nome) + 1));
+    (*L)->generos[i].nome = strcpy((*L)->generos[i].nome, nome);
+
+    sucesso=1;
+
+  
+  }
+
+
+
+  return sucesso;
+
+
+
+}
 
 // ------------------------------------------------------------
 
