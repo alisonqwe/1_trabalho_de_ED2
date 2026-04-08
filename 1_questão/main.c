@@ -94,11 +94,14 @@ int main() {
 
     case 4:
 
-      if (cadastra_genero(&Lista_estatica_generos) == 1) {
-        printf("\nGenero cadastrado com sucesso!\n");
+      if (ler_dados_generos(nome, cod_genero, Lista_estatica_generos) < 0) {
 
-      } else {
-        printf("\nERRO!\n");
+        if (cadastra_genero(&Lista_estatica_generos, cod_genero, nome) == 1) {
+          printf("\nGenero cadastrado com sucesso!\n");
+
+        } else {
+          printf("\nERRO!\n");
+        }
       }
       break;
 

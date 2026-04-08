@@ -18,7 +18,6 @@ typedef struct data Data ;
 typedef struct lista_generos Lista_generos;
 
 
-// Está faltando as função: iv;
 
 
 
@@ -75,10 +74,14 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
 
   void iniciar_lista(Lista_generos **);
   int buscar_genero(Lista_generos *, int );
-  int ler_dados_generos(char **, int *, Lista_generos *);
+  int ler_dados_generos(char *, int , Lista_generos *);
   Genero criar_genero(int , Livro *);
 
-  int cadastra_genero(Lista_generos**);
+  int verificar_nome_genero(Lista_generos *, char *);
+
+  void organizar_lista_generos(Lista_generos **);
+
+  int cadastra_genero(Lista_generos**, int , char*);
 
 // ------------------------------------------------------------
 
