@@ -22,7 +22,7 @@ typedef struct lista_generos Lista_generos;
 
 
 
-
+// corrigir erros de logicas que ta tendo no codigo 
 
 
 // ------------------------------------------------------------
