@@ -17,6 +17,12 @@ typedef struct data Data ;
 
 typedef struct lista_generos Lista_generos;
 
+// ta faltando isso aqui ainda 
+// xiv)Remover uma assinatura dado o CPF do assinante, mas a assinatura só pode ser removida caso ela
+// esteja vencida.
+// xv) Remover um assinante pelo CPF do assinante, remover somente se o assinante não tenha alguma
+// assinatura ativa. 
+
 
 
 
