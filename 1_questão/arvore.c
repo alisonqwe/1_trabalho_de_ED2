@@ -299,6 +299,7 @@ int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
   float valor_mes, valor_ano;
 
   Lista_generos *lista_generos;
+  lista_generos=NULL;
 
   char tipo[100];
 
@@ -320,11 +321,11 @@ int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
 
     if (novo == NULL) {
       sucesso = 0;
+    } else {
+      // ✔ Insere no início da lista
+      novo->prox = *lista;
+      *lista = novo;
     }
-
-    // ✔ Insere no início da lista
-    novo->prox = *lista;
-    *lista = novo;
 
   } else {
     sucesso = 0;
@@ -472,7 +473,7 @@ void iniciar_lista(Lista_generos **L) {
 int buscar_genero(Lista_generos *L, int cod) {
   int achou = -1, i = 0, parar = 0;
 
-  while (i <= L->quant && parar == 0) {
+  while (i < L->quant && parar == 0) {
 
     if (L->generos[i].cod_genero == cod) {
       achou = i;
@@ -489,7 +490,7 @@ int verificar_nome_genero(Lista_generos *L, char *nome) {
 
   int i = 0, achou = 0;
 
-  while (i <= L->quant && achou == 0) {
+  while (i < L->quant && achou == 0) {
 
     if (strcmp(L->generos[i].nome, nome) == 0) {
       achou = 1;
@@ -686,7 +687,7 @@ int cadastra_livro_genero(Livro *novo, int cod_genero, Lista_generos **L) {
   } else {
 
     if ((*L)->quant < MAX) {
-      
+
       (*L)->generos[(*L)->quant] = criar_genero(cod_genero, novo);
       (*L)->quant++;
       organizar_lista_generos(L);
@@ -891,7 +892,7 @@ void mostrar_livros_por_genero(Lista_generos *L, int cod) {
 
   int i = 0, achou = 0;
 
-  while (i <= L->quant && achou == 0) {
+  while (i < L->quant && achou == 0) {
 
     if (L->generos[i].cod_genero == cod) {
       mostar_livros(L->generos[i].end_livro, 1);
