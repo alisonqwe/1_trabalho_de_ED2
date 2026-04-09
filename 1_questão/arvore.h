@@ -17,10 +17,9 @@ typedef struct data Data ;
 
 typedef struct lista_generos Lista_generos;
 
-// ta faltando isso aqui ainda 
 
-// xv) Remover um assinante pelo CPF do assinante, remover somente se o assinante não tenha alguma
-// assinatura ativa. 
+
+
 
 
 
@@ -30,7 +29,7 @@ typedef struct lista_generos Lista_generos;
 // i) Cadastrar Assinantes:
 void ler_dados_usuario(char *, char *, char *, Data **);
 
-int buscar_usuario(Usuario *, char * );
+Usuario *buscar_usuario(Usuario *, char * );
 
 int verificar_cpf(char *);
 
@@ -163,11 +162,33 @@ void mostrar_vencimento(Assinatura *, char *);
 // ------------------------------------------------------------
 // xiv)Remover uma assinatura dado o CPF do assinante, mas a assinatura só pode ser removida caso ela
 // esteja vencida
+int ehfolha(Assinatura *);
 Assinatura * so_um_filho(Assinatura *);
 Assinatura *menor_dir(Assinatura *);
 int verificar_vencimento(Data );
 int remover_auxiliar(Assinatura **, char *);
 int remover_assinatura(Assinatura **, char *);
+
+
+
+// ------------------------------------------------------------
+
+
+
+// ------------------------------------------------------------
+// xv) Remover um assinante pelo CPF do assinante, remover somente se o assinante não tenha alguma
+// assinatura ativa. 
+int ehfolha_assinante(Usuario *);
+Usuario * so_um_filho_assinante(Usuario *);
+Usuario *menor_dir_assinante(Usuario *);
+int remover_auxiliar_assinante(Usuario **, char *);
+int remover_assinante(Usuario **,Assinatura *, char *);
+
+
+
+
+
+
 
 
 

@@ -68,14 +68,15 @@ struct lista_generos {
 // função para buscar um usuario em uma arvore pelo o seu cpf para não permitir
 // dois usuarios com o mesmo cpf
 
-int buscar_usuario(Usuario *user, char *cpf) {
+Usuario *buscar_usuario(Usuario *user, char *cpf) {
 
-  int achou = 0;
+  Usuario *achou;
+  achou = NULL;
 
   if (user != NULL) {
 
     if (strcmp(user->CPF, cpf) == 0) {
-      achou = 1;
+      achou = user;
 
     } else if (strcmp(cpf, user->CPF) < 0) {
       achou = buscar_usuario(user->esq, cpf);
@@ -361,7 +362,7 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,
     getchar();
   }
 
-  if (buscar_usuario(user, cpf) != 1) {
+  if (buscar_usuario(user, cpf) == NULL) {
     printf("CPF do usuario informado não existe em assinates!!!!\n");
     sucesso = 0;
 
@@ -422,9 +423,8 @@ Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,
 }
 
 Assinatura *buscar_assinaturas(Assinatura *raiz, char *cpf) {
-  Assinatura *achou ;
-  achou =NULL;
- 
+  Assinatura *achou;
+  achou = NULL;
 
   if (raiz != NULL) {
 
@@ -926,7 +926,9 @@ void mostrar_vencimento(Assinatura *raiz, char *cpf) {
     mostrar_vencimento(raiz->dir, cpf);
   }
 }
-
+// ------------------------------------------------------------
+// xiv)Remover uma assinatura dado o CPF do assinante, mas a assinatura só pode
+// ser removida caso ela esteja vencida
 int verificar_vencimento(Data vencimento) {
   int vencido = 0;
   Data atual;
@@ -955,141 +957,230 @@ int verificar_vencimento(Data vencimento) {
 
   return vencido;
 }
-int ehfolha(Assinatura *r){
+int ehfolha(Assinatura *r) {
   int folha;
-  if (r->dir==NULL && r->esq==NULL) {
-    folha =1;
-  
-  }else {
-  folha =0;
+  if (r->dir == NULL && r->esq == NULL) {
+    folha = 1;
+
+  } else {
+    folha = 0;
   }
 
   return folha;
 }
-Assinatura *menor_dir(Assinatura *raiz){
+Assinatura *menor_dir(Assinatura *raiz) {
   Assinatura *menor;
-  menor =NULL;
+  menor = NULL;
 
+  if (raiz != NULL) {
+    menor = raiz;
 
-  if (raiz!=NULL) {
-      menor = raiz;
-
-    while (menor->esq!=NULL) {
-      menor =menor->esq;
-    
+    while (menor->esq != NULL) {
+      menor = menor->esq;
     }
-  
   }
 
-
-
-
- return menor;
+  return menor;
 }
-Assinatura * so_um_filho(Assinatura *raiz){
+Assinatura *so_um_filho(Assinatura *raiz) {
   Assinatura *end_filho;
 
-  if (raiz->dir == NULL && raiz->esq!=NULL) {
-    end_filho =raiz->esq;
-  
-  }else if (raiz->dir!=NULL && raiz->esq ==NULL) {
-    end_filho =raiz->dir;
-  
-  }else {
-  end_filho =NULL;
-  }
+  if (raiz->dir == NULL && raiz->esq != NULL) {
+    end_filho = raiz->esq;
 
+  } else if (raiz->dir != NULL && raiz->esq == NULL) {
+    end_filho = raiz->dir;
+
+  } else {
+    end_filho = NULL;
+  }
 
   return end_filho;
 }
-int remover_auxiliar(Assinatura **raiz, char *cpf){
-  int remover =1;
-  if ((*raiz)!=NULL) {
+int remover_auxiliar(Assinatura **raiz, char *cpf) {
+  int remover = 1;
+  if ((*raiz) != NULL) {
 
     Assinatura *aux, *end_filho;
 
-    if (strcmp((*raiz)->CPF, cpf)==0) {
+    if (strcmp((*raiz)->CPF, cpf) == 0) {
 
-      remover =1;
-      if (ehfolha((*raiz))==1) {
-        aux =(*raiz);
-        (*raiz)=NULL;
+      remover = 1;
+      if (ehfolha((*raiz)) == 1) {
+        aux = (*raiz);
+        (*raiz) = NULL;
         free(aux);
-      
-      }else if (((end_filho = so_um_filho((*raiz)))!=NULL)) {
 
-        aux =(*raiz);
-        (*raiz)=end_filho;
+      } else if (((end_filho = so_um_filho((*raiz))) != NULL)) {
+
+        aux = (*raiz);
+        (*raiz) = end_filho;
         free(aux);
-      
-      }else {
-        end_filho =menor_dir((*raiz)->dir);
-        if (end_filho!=NULL) {
 
-          (*raiz)->cod_forma=end_filho->cod_forma;
+      } else {
+        end_filho = menor_dir((*raiz)->dir);
+        if (end_filho != NULL) {
+
+          (*raiz)->cod_forma = end_filho->cod_forma;
           strcpy((*raiz)->CPF, end_filho->CPF);
-          (*raiz)->data_assinatura=end_filho->data_assinatura;
-          (*raiz)->data_vencimento=end_filho->data_vencimento;
-          (*raiz)->valor=end_filho->valor;
-          remover =remover_auxiliar(&((*raiz)->dir), end_filho->CPF);
-        
-        }else {
-          remover=0;
+          (*raiz)->data_assinatura = end_filho->data_assinatura;
+          (*raiz)->data_vencimento = end_filho->data_vencimento;
+          (*raiz)->valor = end_filho->valor;
+          remover = remover_auxiliar(&((*raiz)->dir), end_filho->CPF);
+
+        } else {
+          remover = 0;
         }
-        
       }
-    
-    }else if (strcmp(cpf,(*raiz)->CPF)<0) {
+
+    } else if (strcmp(cpf, (*raiz)->CPF) < 0) {
       remover_auxiliar(&((*raiz)->esq), cpf);
-    
-    }else {
+
+    } else {
       remover_auxiliar(&((*raiz)->dir), cpf);
-    
     }
-  
-  }else {
-   remover =0;
+
+  } else {
+    remover = 0;
   }
 
-
-
   return remover;
-
-
-
-
-
 }
 int remover_assinatura(Assinatura **raiz, char *cpf) {
   Assinatura *ASS;
 
   int sucesso = 1;
 
-  if ((*raiz)!=NULL) {
+  if ((*raiz) != NULL) {
 
-    ASS=buscar_assinaturas((*raiz), cpf);
+    ASS = buscar_assinaturas((*raiz), cpf);
 
-    if (ASS!=NULL) {
-      if (verificar_vencimento(ASS->data_vencimento)==1) {
-        sucesso =remover_auxiliar(raiz, cpf);
+    if (ASS != NULL) {
+      if (verificar_vencimento(ASS->data_vencimento) == 1) {
+        sucesso = remover_auxiliar(&(*raiz), cpf);
 
-
-      
-      }else {
-      sucesso =0;
+      } else {
+        sucesso = 0;
       }
 
-
-    
-    }else {
-    sucesso =0;
+    } else {
+      sucesso = 0;
     }
 
-    
-  
-  }else {
-    sucesso =0;
+  } else {
+    sucesso = 0;
   }
 
   return sucesso;
 }
+// ------------------------------------------------------------
+
+
+
+
+// ------------------------------------------------------------
+// xv) Remover um assinante pelo CPF do assinante, remover somente se o
+// assinante não tenha alguma assinatura ativa.
+
+Usuario *so_um_filho_assinante(Usuario *raiz) {
+  Usuario *end_filho;
+
+  if (raiz->dir == NULL && raiz->esq != NULL) {
+    end_filho = raiz->esq;
+
+  } else if (raiz->dir != NULL && raiz->esq == NULL) {
+    end_filho = raiz->dir;
+
+  } else {
+    end_filho = NULL;
+  }
+
+  return end_filho;
+}
+Usuario *menor_dir_assinante(Usuario *raiz) {
+  Usuario *menor;
+  menor = NULL;
+
+  if (raiz != NULL) {
+    menor = raiz;
+
+    while (menor->esq != NULL) {
+      menor = menor->esq;
+    }
+  }
+
+  return menor;
+}
+
+int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
+
+  int remover = 1;
+  if ((*raiz) != NULL) {
+
+    Usuario *aux, *end_filho;
+
+    if (strcmp((*raiz)->CPF, cpf) == 0) {
+
+      remover = 1;
+      if (ehfolha_assinante((*raiz)) == 1) {
+        aux = (*raiz);
+        (*raiz) = NULL;
+        free(aux);
+
+      } else if (((end_filho = so_um_filho_assinante((*raiz))) != NULL)) {
+
+        aux = (*raiz);
+        (*raiz) = end_filho;
+        free(aux);
+
+      } else {
+        end_filho = menor_dir_assinante((*raiz)->dir);
+        if (end_filho != NULL) {
+
+          strcpy((*raiz)->CPF, end_filho->CPF);
+          strcpy((*raiz)->endereco, end_filho->endereco);
+          strcpy((*raiz)->nome, end_filho->nome);
+          (*raiz)->data_nascimento = end_filho->data_nascimento;
+          remover = remover_auxiliar_assinante(&((*raiz)->dir), end_filho->CPF);
+
+        } else {
+          remover = 0;
+        }
+      }
+
+    } else if (strcmp(cpf, (*raiz)->CPF) < 0) {
+      remover_auxiliar_assinante(&((*raiz)->esq), cpf);
+
+    } else {
+      remover_auxiliar_assinante(&((*raiz)->dir), cpf);
+    }
+
+  } else {
+    remover = 0;
+  }
+
+  return remover;
+}
+
+int remover_assinante(Usuario **raiz, Assinatura *r, char *cpf) {
+
+  int sucesso = 1;
+
+  if ((*raiz) != NULL) {
+
+    if (buscar_assinaturas(r, cpf) != NULL) {
+
+      sucesso =remover_auxiliar_assinante(&(*raiz), cpf);
+
+    } else {
+      sucesso = 0;
+    }
+
+  } else {
+    sucesso = 0;
+  }
+
+  return sucesso;
+}
+
+// ------------------------------------------------------------
