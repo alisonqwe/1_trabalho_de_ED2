@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 struct data {
 
   int dia;
@@ -299,7 +300,7 @@ int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
   float valor_mes, valor_ano;
 
   Lista_generos *lista_generos;
-  lista_generos=NULL;
+  lista_generos = NULL;
 
   char tipo[100];
 
@@ -407,7 +408,7 @@ Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,
   nova->dir = NULL;
   nova->esq = NULL;
   nova->CPF = (char *)malloc(strlen(cpf) + 1);
-  nova->CPF = strcpy(nova->CPF, cpf);
+  strcpy(nova->CPF, cpf);
   nova->cod_forma = cod;
   nova->data_assinatura.dia = assinatura->dia;
   nova->data_assinatura.mes = assinatura->mes;
@@ -420,13 +421,15 @@ Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,
   return nova;
 }
 
-int buscar_assinaturas(Assinatura *raiz, char *cpf) {
-  int achou = 0;
+Assinatura *buscar_assinaturas(Assinatura *raiz, char *cpf) {
+  Assinatura *achou ;
+  achou =NULL;
+ 
 
   if (raiz != NULL) {
 
     if (strcmp(raiz->CPF, cpf) == 0) {
-      achou = 1;
+      achou = raiz;
 
     } else if (strcmp(cpf, raiz->CPF) < 0) {
       achou = buscar_assinaturas(raiz->esq, cpf);
@@ -442,7 +445,7 @@ int buscar_assinaturas(Assinatura *raiz, char *cpf) {
 int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
 
   int sucesso = 0;
-  if (buscar_assinaturas(*Raiz, nova->CPF) != 1) {
+  if (buscar_assinaturas(*Raiz, nova->CPF) == NULL) {
     if ((*Raiz) == NULL) {
       *Raiz = nova;
       sucesso = 1;
@@ -557,7 +560,7 @@ int cadastra_genero(Lista_generos **L, int cod, char *nome) {
   if (i >= 0) {
 
     (*L)->generos[i].nome = (char *)malloc(strlen(nome) + 1);
-    (*L)->generos[i].nome = strcpy((*L)->generos[i].nome, nome);
+    strcpy((*L)->generos[i].nome, nome);
 
     sucesso = 1;
   }
@@ -903,7 +906,7 @@ void mostrar_livros_por_genero(Lista_generos *L, int cod) {
 }
 // Função recursiva para buscar CPF na árvore
 // e mostrar a data de vencimento
-void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
+void mostrar_vencimento(Assinatura *raiz, char *cpf) {
 
   if (raiz != NULL) {
 
@@ -922,4 +925,171 @@ void mostrar_vencimento(Assinatura *raiz, char cpf[]) {
     // Percorre subárvore direita
     mostrar_vencimento(raiz->dir, cpf);
   }
+}
+
+int verificar_vencimento(Data vencimento) {
+  int vencido = 0;
+  Data atual;
+  time_t agora = time(NULL);
+  struct tm *info = localtime(&agora);
+
+  atual.dia = info->tm_mday;
+  atual.mes = info->tm_mon + 1;     // meses vão de 0 a 11
+  atual.ano = info->tm_year + 1900; // anos contam a partir de 1900
+
+  if (atual.ano > vencimento.ano) {
+    vencido = 1;
+
+  } else if (atual.ano == vencimento.ano) {
+
+    if (atual.mes > vencimento.mes) {
+      vencido = 1;
+
+    } else if (atual.mes == vencimento.mes) {
+      if (atual.dia > vencimento.dia) {
+
+        vencido = 1;
+      }
+    }
+  }
+
+  return vencido;
+}
+int ehfolha(Assinatura *r){
+  int folha;
+  if (r->dir==NULL && r->esq==NULL) {
+    folha =1;
+  
+  }else {
+  folha =0;
+  }
+
+  return folha;
+}
+Assinatura *menor_dir(Assinatura *raiz){
+  Assinatura *menor;
+  menor =NULL;
+
+
+  if (raiz!=NULL) {
+      menor = raiz;
+
+    while (menor->esq!=NULL) {
+      menor =menor->esq;
+    
+    }
+  
+  }
+
+
+
+
+ return menor;
+}
+Assinatura * so_um_filho(Assinatura *raiz){
+  Assinatura *end_filho;
+
+  if (raiz->dir == NULL && raiz->esq!=NULL) {
+    end_filho =raiz->esq;
+  
+  }else if (raiz->dir!=NULL && raiz->esq ==NULL) {
+    end_filho =raiz->dir;
+  
+  }else {
+  end_filho =NULL;
+  }
+
+
+  return end_filho;
+}
+int remover_auxiliar(Assinatura **raiz, char *cpf){
+  int remover =1;
+  if ((*raiz)!=NULL) {
+
+    Assinatura *aux, *end_filho;
+
+    if (strcmp((*raiz)->CPF, cpf)==0) {
+
+      remover =1;
+      if (ehfolha((*raiz))==1) {
+        aux =(*raiz);
+        (*raiz)=NULL;
+        free(aux);
+      
+      }else if (((end_filho = so_um_filho((*raiz)))!=NULL)) {
+
+        aux =(*raiz);
+        (*raiz)=end_filho;
+        free(aux);
+      
+      }else {
+        end_filho =menor_dir((*raiz)->dir);
+        if (end_filho!=NULL) {
+
+          (*raiz)->cod_forma=end_filho->cod_forma;
+          strcpy((*raiz)->CPF, end_filho->CPF);
+          (*raiz)->data_assinatura=end_filho->data_assinatura;
+          (*raiz)->data_vencimento=end_filho->data_vencimento;
+          (*raiz)->valor=end_filho->valor;
+          remover =remover_auxiliar(&((*raiz)->dir), end_filho->CPF);
+        
+        }else {
+          remover=0;
+        }
+        
+      }
+    
+    }else if (strcmp(cpf,(*raiz)->CPF)<0) {
+      remover_auxiliar(&((*raiz)->esq), cpf);
+    
+    }else {
+      remover_auxiliar(&((*raiz)->dir), cpf);
+    
+    }
+  
+  }else {
+   remover =0;
+  }
+
+
+
+  return remover;
+
+
+
+
+
+}
+int remover_assinatura(Assinatura **raiz, char *cpf) {
+  Assinatura *ASS;
+
+  int sucesso = 1;
+
+  if ((*raiz)!=NULL) {
+
+    ASS=buscar_assinaturas((*raiz), cpf);
+
+    if (ASS!=NULL) {
+      if (verificar_vencimento(ASS->data_vencimento)==1) {
+        sucesso =remover_auxiliar(raiz, cpf);
+
+
+      
+      }else {
+      sucesso =0;
+      }
+
+
+    
+    }else {
+    sucesso =0;
+    }
+
+    
+  
+  }else {
+    sucesso =0;
+  }
+
+  return sucesso;
 }

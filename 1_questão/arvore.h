@@ -65,7 +65,7 @@ int ler_dados_assinatura(char *, int *,Data **, Data **, float *,Usuario*, Forma
 
 Assinatura *criar_assinatura(char *,int, Data*, Data*, float );
 
-int buscar_assinaturas(Assinatura *, char *);
+Assinatura* buscar_assinaturas(Assinatura *, char *);
 
 int cadastra_assinatura(Assinatura **, Assinatura *);
 
@@ -156,6 +156,21 @@ void mostrar_livros_por_genero(Lista_generos *, int);
 
 // ------------------------------------------------------------
 // xiii) Mostrar data de vencimento da assinatura pelo CPF
-void mostrar_vencimento(Assinatura *, char []);
+void mostrar_vencimento(Assinatura *, char *);
+// ------------------------------------------------------------
+
+
+
+// ------------------------------------------------------------
+// xiv)Remover uma assinatura dado o CPF do assinante, mas a assinatura só pode ser removida caso ela
+// esteja vencida
+Assinatura * so_um_filho(Assinatura *);
+Assinatura *menor_dir(Assinatura *);
+int verificar_vencimento(Data );
+int remover_auxiliar(Assinatura **, char *);
+int remover_assinatura(Assinatura **, char *);
+
+
+
 // ------------------------------------------------------------
 #endif
