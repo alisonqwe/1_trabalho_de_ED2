@@ -204,7 +204,7 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
   printf("Codigo da forma: ");
   scanf("%d", cod);
 
-  if (buscar_forma(raiz, *cod) != NULL) {
+  if (buscar_forma(raiz, *cod) == NULL) {
 
     printf("Quantidade de livros mensais: ");
     scanf("%d", num_livros);
@@ -220,7 +220,7 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
         printf("Digite codigo do genero %d: ", i + 1);
         scanf("%d", &cod_genero);
 
-        while (buscar_genero(r, cod_genero) != -1) {
+        while (buscar_genero(r, cod_genero) == -1) {
           printf(
               " codigo do genero digitado não encotrado, tente novamente %d: ",
               i + 1);
@@ -367,7 +367,7 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,
     printf("Codigo da forma: ");
     scanf("%d", cod);
 
-    if (buscar_forma(forma_ass, *cod) != NULL) {
+    if (buscar_forma(forma_ass, *cod) == NULL) {
       printf("Usuario não possui uma lista de forma ainda!!!!\n");
       sucesso = 0;
 
@@ -478,6 +478,7 @@ int buscar_genero(Lista_generos *L, int cod) {
       achou = i;
       parar = 1;
     }
+    i++;
   }
 
   return achou;
@@ -685,8 +686,9 @@ int cadastra_livro_genero(Livro *novo, int cod_genero, Lista_generos **L) {
   } else {
 
     if ((*L)->quant < MAX) {
-      (*L)->quant++;
+      
       (*L)->generos[(*L)->quant] = criar_genero(cod_genero, novo);
+      (*L)->quant++;
       organizar_lista_generos(L);
 
       sucesso = 1;
@@ -817,10 +819,9 @@ void mostar_livros(Livro *l, int i) {
     printf("Editora : %s", l->editora);
     printf("Edição : %d", l->edicao);
     printf("Ano Publicação : %d", l->ano_publicacao);
+    mostar_livros(l->esq, i++);
+    mostar_livros(l->dir, i++);
   }
-
-  mostar_livros(l->esq, i++);
-  mostar_livros(l->dir, i++);
 }
 
 // Função responsável por mostrar todos os gêneros cadastrados
@@ -896,6 +897,7 @@ void mostrar_livros_por_genero(Lista_generos *L, int cod) {
       mostar_livros(L->generos[i].end_livro, 1);
       achou = 1;
     }
+    i++;
   }
 }
 // Função recursiva para buscar CPF na árvore
