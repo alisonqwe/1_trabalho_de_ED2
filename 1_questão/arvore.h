@@ -24,7 +24,7 @@ typedef struct lista_generos Lista_generos;
 
 // corrigir erros de logicas que ta tendo no codigo 
 
-
+Data *alocar_data(Data*);
 // ------------------------------------------------------------
 // i) Cadastrar Assinantes:
 void ler_dados_usuario(char *, char *, char *, Data **);
@@ -76,9 +76,9 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
 // ------------------------------------------------------------
 // iv) Cadastrar Gêneros: 
 
-  void iniciar_lista(Lista_generos **);
+  Lista_generos* iniciar_lista(Lista_generos *);
   int buscar_genero(Lista_generos *, int );
-  int ler_dados_generos(char *, int , Lista_generos *);
+  int ler_dados_generos(char *, int *, Lista_generos *);
   Genero criar_genero(int , Livro *);
 
   int verificar_nome_genero(Lista_generos *, char *);

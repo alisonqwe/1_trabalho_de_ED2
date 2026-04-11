@@ -211,7 +211,7 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
     printf("Quantidade de livros mensais: ");
     scanf("%d", num_livros);
 
-    iniciar_lista(&lista_generos);
+    lista_generos=iniciar_lista(lista_generos);
 
     printf("Quantidade de generos: ");
     scanf("%d", &lista_generos->quant);
@@ -282,6 +282,7 @@ Forma_assinatura *criar_forma(int cod, int num_livros,
   novo->cod_forma = cod;
   novo->num_livros = num_livros;
   novo->lista_generos_assinados = lista_generos;
+  novo->num_generos=lista_generos->quant;
 
   novo->tipo = (char *)malloc(strlen(tipo) + 1);
 
@@ -467,9 +468,12 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
 
 // ------------------------------------------------------------
 // iv) Cadastrar Gêneros:
-void iniciar_lista(Lista_generos **L) {
-  *L = (Lista_generos *)malloc(sizeof(Lista_generos));
-  (*L)->quant = 0;
+Lista_generos *iniciar_lista(Lista_generos *L) {
+  L = (Lista_generos *)malloc(sizeof(Lista_generos));
+  L->quant = 0;
+
+
+  return L;
 }
 // função que vai buscar genero e devolver o sua posição no vertor, se não achar
 // devolve -1
@@ -507,10 +511,12 @@ int verificar_nome_genero(Lista_generos *L, char *nome) {
 }
 // função que vai ler o nome do genero que o usuario esta cadastrando e
 // garantindo que esse genero ja possiu livros e que esse genero não tenha nome
-// e nem que o nome seja repetifo
-int ler_dados_generos(char *nome, int cod, Lista_generos *L) {
+// e nem que o nome seja repetido
+int ler_dados_generos(char *nome, int *cod, Lista_generos *L) {
   int sucesso = -1, i;
-  i = buscar_genero(L, cod);
+  printf("Código do gênero: ");
+  scanf("%d", cod);
+  i = buscar_genero(L, *cod);
   if (i >= 0 && L->generos[i].end_livro != NULL && L->generos[i].nome == NULL) {
 
     printf("Digite o nome do genero \n");
@@ -823,8 +829,8 @@ void mostar_livros(Livro *l, int i) {
     printf("Editora : %s", l->editora);
     printf("Edição : %d", l->edicao);
     printf("Ano Publicação : %d", l->ano_publicacao);
-    mostar_livros(l->esq, i++);
-    mostar_livros(l->dir, i++);
+    mostar_livros(l->esq, i+1);
+    mostar_livros(l->dir, i+1);
   }
 }
 
@@ -1184,3 +1190,21 @@ int remover_assinante(Usuario **raiz, Assinatura *r, char *cpf) {
 }
 
 // ------------------------------------------------------------
+
+// função que vai alocar data, pois no menu, dar erro de variavel
+// ------------------------------------------------------------
+Data *alocar_data(Data* date){
+  date=(Data*)malloc(sizeof(Data));
+
+
+
+
+  return date;
+}
+
+
+// ------------------------------------------------------------
+
+
+
+

@@ -1,7 +1,7 @@
 #include "arvore.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <time.h>
 
 #define MAX 100
 
@@ -17,13 +17,16 @@ int main() {
   Raiz_forma = NULL;
 
   char nome[100], cpf[12], endereco[100], titulo[100], autor[100], editora[100];
-  Data *data, *data_ass, *data_venc;
-  data = NULL, data_venc = NULL, data_ass = NULL;
+  Data *data, *data_ass,*data_venc;
+  data=NULL,data_venc=NULL,data_ass=NULL;
+  data=alocar_data(data);
+  data_venc=alocar_data(data_venc);
+  data_ass=alocar_data(data_ass);
 
   float valor;
   int menu, isbn, ano, edicao, cod, cod_genero;
 
-  iniciar_lista(&Lista_estatica_generos);
+ iniciar_lista(Lista_estatica_generos);
 
   while (1) {
     printf("\nMENU:\n");
@@ -94,7 +97,7 @@ int main() {
 
     case 4:
 
-      if (ler_dados_generos(nome, cod_genero, Lista_estatica_generos) < 0) {
+      if (ler_dados_generos(nome, &cod_genero, Lista_estatica_generos) < 0) {
 
         if (cadastra_genero(&Lista_estatica_generos, cod_genero, nome) == 1) {
           printf("\nGenero cadastrado com sucesso!\n");
