@@ -42,7 +42,7 @@ int cadastrar_assinantes(Usuario **, Usuario *);
 // ------------------------------------------------------------
 // ii) Cadastrar Formas de Assinatura:
 
-int ler_dados_forma(int *, int *,Lista_generos *lista,Lista_generos *r,char *, float *, float *, Forma_assinatura *);
+int ler_dados_forma(int *, int *,Lista_generos **lista,Lista_generos *r,char *, float *, float *, Forma_assinatura *);
 
 Forma_assinatura* buscar_forma(Forma_assinatura *, int);
 

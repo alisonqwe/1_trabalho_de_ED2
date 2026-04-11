@@ -197,7 +197,7 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
 // ii) Cadastrar Forma de Assinaturas
 
 // Função responsável por ler os dados da forma de assinatura
-int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
+int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,
                     Lista_generos *r, char *tipo, float *valor_mes,
                     float *valor_ano, Forma_assinatura *raiz) {
 
@@ -211,14 +211,14 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
     printf("Quantidade de livros mensais: ");
     scanf("%d", num_livros);
 
-    lista_generos=iniciar_lista(lista_generos);
+    *lista_generos = iniciar_lista((*lista_generos));
 
     printf("Quantidade de generos: ");
-    scanf("%d", &lista_generos->quant);
+    scanf("%d", &(*lista_generos)->quant);
 
-    if (lista_generos->quant < r->quant) {
+    if ((*lista_generos)->quant < r->quant) {
 
-      for (int i = 0; i < lista_generos->quant; i++) {
+      for (int i = 0; i < (*lista_generos)->quant; i++) {
         printf("Digite codigo do genero %d: ", i + 1);
         scanf("%d", &cod_genero);
 
@@ -229,7 +229,7 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos *lista_generos,
           scanf("%d", &cod_genero);
         }
 
-        lista_generos->generos[i] = r->generos[buscar_genero(r, cod_genero)];
+        (*lista_generos)->generos[i] = r->generos[buscar_genero(r, cod_genero)];
       }
 
     } else {
@@ -282,7 +282,7 @@ Forma_assinatura *criar_forma(int cod, int num_livros,
   novo->cod_forma = cod;
   novo->num_livros = num_livros;
   novo->lista_generos_assinados = lista_generos;
-  novo->num_generos=lista_generos->quant;
+  novo->num_generos = lista_generos->quant;
 
   novo->tipo = (char *)malloc(strlen(tipo) + 1);
 
@@ -309,25 +309,24 @@ int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
   // ✔ Verifica se há gêneros cadastrados (exigência do enunciado)
   if (raiz->quant > 0) {
 
-    if (ler_dados_forma(&cod, &num_livros, lista_generos, raiz, tipo,
+    if (ler_dados_forma(&cod, &num_livros, &lista_generos, raiz, tipo,
                         &valor_mes, &valor_ano, (*lista)) != 0) {
+      Forma_assinatura *novo;
+      novo = NULL;
+
+      novo = criar_forma(cod, num_livros, lista_generos, tipo, valor_mes,
+                         valor_ano);
+
+      if (novo == NULL) {
+        sucesso = 0;
+      } else {
+        // ✔ Insere no início da lista
+        novo->prox = *lista;
+        *lista = novo;
+      }
 
     } else {
       sucesso = 0;
-    }
-
-    Forma_assinatura *novo;
-    novo = NULL;
-
-    novo =
-        criar_forma(cod, num_livros, lista_generos, tipo, valor_mes, valor_ano);
-
-    if (novo == NULL) {
-      sucesso = 0;
-    } else {
-      // ✔ Insere no início da lista
-      novo->prox = *lista;
-      *lista = novo;
     }
 
   } else {
@@ -471,7 +470,6 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
 Lista_generos *iniciar_lista(Lista_generos *L) {
   L = (Lista_generos *)malloc(sizeof(Lista_generos));
   L->quant = 0;
-
 
   return L;
 }
@@ -829,8 +827,8 @@ void mostar_livros(Livro *l, int i) {
     printf("Editora : %s", l->editora);
     printf("Edição : %d", l->edicao);
     printf("Ano Publicação : %d", l->ano_publicacao);
-    mostar_livros(l->esq, i+1);
-    mostar_livros(l->dir, i+1);
+    mostar_livros(l->esq, i + 1);
+    mostar_livros(l->dir, i + 1);
   }
 }
 
@@ -1081,12 +1079,20 @@ int remover_assinatura(Assinatura **raiz, char *cpf) {
 }
 // ------------------------------------------------------------
 
-
-
-
 // ------------------------------------------------------------
 // xv) Remover um assinante pelo CPF do assinante, remover somente se o
 // assinante não tenha alguma assinatura ativa.
+
+int ehfolha_assinante(Usuario *r) {
+  int folha;
+  if (r->dir == NULL && r->esq == NULL) {
+    folha = 1;
+  } else {
+    folha = 0;
+  }
+
+  return folha;
+}
 
 Usuario *so_um_filho_assinante(Usuario *raiz) {
   Usuario *end_filho;
@@ -1174,9 +1180,9 @@ int remover_assinante(Usuario **raiz, Assinatura *r, char *cpf) {
 
   if ((*raiz) != NULL) {
 
-    if (buscar_assinaturas(r, cpf) != NULL) {
+    if (buscar_assinaturas(r, cpf) == NULL) {
 
-      sucesso =remover_auxiliar_assinante(&(*raiz), cpf);
+      sucesso = remover_auxiliar_assinante(&(*raiz), cpf);
 
     } else {
       sucesso = 0;
@@ -1193,18 +1199,10 @@ int remover_assinante(Usuario **raiz, Assinatura *r, char *cpf) {
 
 // função que vai alocar data, pois no menu, dar erro de variavel
 // ------------------------------------------------------------
-Data *alocar_data(Data* date){
-  date=(Data*)malloc(sizeof(Data));
-
-
-
+Data *alocar_data(Data *date) {
+  date = (Data *)malloc(sizeof(Data));
 
   return date;
 }
 
-
 // ------------------------------------------------------------
-
-
-
-

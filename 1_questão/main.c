@@ -26,7 +26,7 @@ int main() {
   float valor;
   int menu, isbn, ano, edicao, cod, cod_genero;
 
- iniciar_lista(Lista_estatica_generos);
+ Lista_estatica_generos =iniciar_lista(Lista_estatica_generos);
 
   while (1) {
     printf("\nMENU:\n");
@@ -97,7 +97,7 @@ int main() {
 
     case 4:
 
-      if (ler_dados_generos(nome, &cod_genero, Lista_estatica_generos) < 0) {
+      if (ler_dados_generos(nome, &cod_genero, Lista_estatica_generos) >= 0) {
 
         if (cadastra_genero(&Lista_estatica_generos, cod_genero, nome) == 1) {
           printf("\nGenero cadastrado com sucesso!\n");
