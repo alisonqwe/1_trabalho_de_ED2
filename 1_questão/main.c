@@ -10,9 +10,8 @@ int main() {
   Usuario *Raiz_use, *usuario;
   Livro *Raiz_liv, *livro;
   Lista_generos *Lista_estatica_generos;
-  Genero *genero;
   Assinatura *Raiz_ass, *assinatura;
-  Raiz_use = NULL, usuario = NULL, livro = NULL, Raiz_liv = NULL, genero = NULL,
+  Raiz_use = NULL, usuario = NULL, livro = NULL, Raiz_liv = NULL,
   Lista_estatica_generos = NULL, Raiz_ass = NULL, assinatura = NULL,
   Raiz_forma = NULL;
 
