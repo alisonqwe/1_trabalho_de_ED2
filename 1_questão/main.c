@@ -24,11 +24,11 @@ int main() {
   data_ass=alocar_data(data_ass);
 
   float valor;
-  int menu, isbn, ano, edicao, cod, cod_genero;
+  int menu, isbn, ano, edicao, cod, cod_genero,controla_while=1;
 
  Lista_estatica_generos =iniciar_lista(Lista_estatica_generos);
 
-  while (1) {
+  while (controla_while) {
     printf("\nMENU:\n");
     printf("1 - Cadastrar Assinantes\n");
     printf("2 - Cadastrar Assinaturas:\n");
@@ -111,7 +111,7 @@ int main() {
     case 6:
       printf("Saindo...\n");
       free(Raiz_use);
-
+      controla_while =0;
       break;
 
     default:

@@ -232,19 +232,19 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,
         (*lista_generos)->generos[i] = r->generos[buscar_genero(r, cod_genero)];
       }
 
+      printf("Tipo de encadernacao: ");
+      scanf(" %99[^\n]", tipo);
+      getchar();
+
+      printf("Valor mensal: ");
+      scanf("%f", valor_mes);
+
+      printf("Valor anual: ");
+      scanf("%f", valor_ano);
+
     } else {
       sucesso = 0;
     }
-
-    printf("Tipo de encadernacao: ");
-    scanf("%99[^\n]", tipo);
-    getchar();
-
-    printf("Valor mensal: ");
-    scanf("%f", valor_mes);
-
-    printf("Valor anual: ");
-    scanf("%f", valor_ano);
 
   } else {
     sucesso = 0;
@@ -497,7 +497,7 @@ int verificar_nome_genero(Lista_generos *L, char *nome) {
 
   while (i < L->quant && achou == 0) {
 
-    if (strcmp(L->generos[i].nome, nome) == 0) {
+    if (L->generos[i].nome != NULL && strcmp(L->generos[i].nome, nome) == 0) {
       achou = 1;
 
     } else {
@@ -518,12 +518,12 @@ int ler_dados_generos(char *nome, int *cod, Lista_generos *L) {
   if (i >= 0 && L->generos[i].end_livro != NULL && L->generos[i].nome == NULL) {
 
     printf("Digite o nome do genero \n");
-    scanf("%99[^\n]", nome);
+    scanf(" %99[^\n]", nome);
 
     while (verificar_nome_genero(L, nome)) {
 
       printf("o nome do genero digitado ja existe, tente novamente\n");
-      scanf("%99[^\n]", nome);
+      scanf(" %99[^\n]", nome);
     }
 
     sucesso = i;
@@ -1038,10 +1038,10 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       }
 
     } else if (strcmp(cpf, (*raiz)->CPF) < 0) {
-      remover_auxiliar(&((*raiz)->esq), cpf);
+      remover = remover_auxiliar(&((*raiz)->esq), cpf);
 
     } else {
-      remover_auxiliar(&((*raiz)->dir), cpf);
+      remover = remover_auxiliar(&((*raiz)->dir), cpf);
     }
 
   } else {
@@ -1161,10 +1161,10 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
       }
 
     } else if (strcmp(cpf, (*raiz)->CPF) < 0) {
-      remover_auxiliar_assinante(&((*raiz)->esq), cpf);
+      remover = remover_auxiliar_assinante(&((*raiz)->esq), cpf);
 
     } else {
-      remover_auxiliar_assinante(&((*raiz)->dir), cpf);
+      remover = remover_auxiliar_assinante(&((*raiz)->dir), cpf);
     }
 
   } else {
