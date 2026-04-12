@@ -1,6 +1,7 @@
-#include "arvore.h"
+#include "clube.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/types.h>
 #include <time.h>
 
 #define MAX 100
@@ -26,7 +27,7 @@ int main() {
   int menu, isbn, ano, edicao, cod, cod_genero, controla_while = 1;
 
   Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
-
+ 
   while (controla_while) {
     printf("========================================\n");
     printf(" CADASTRO\n");
@@ -72,8 +73,7 @@ int main() {
     /* ii) Cadastrar Forma de Assinatura */
     case 2:
       printf("\n--- CADASTRAR FORMA DE ASSINATURA ---\n");
-      if (buscar_genero(Lista_estatica_generos, -999) == -1 &&
-          0) { // guard removido
+      if (verificar_quantidade_generos(Lista_estatica_generos)==0) { // guard removido
         printf("ERRO: Cadastre livros e generos antes de criar uma forma.\n");
         break;
       }
@@ -109,8 +109,7 @@ int main() {
     /* iv) Cadastrar Genero */
     case 4:
       printf("\n--- CADASTRAR GENERO ---\n");
-      if (buscar_genero(Lista_estatica_generos, -999) == -1 &&
-          0) { // guard removido
+      if (verificar_quantidade_generos(Lista_estatica_generos)==0){ // guard removido
         printf("ERRO: Cadastre livros primeiro (o genero e criado "
                "automaticamente ao cadastrar um livro).\n");
         break;
@@ -207,8 +206,7 @@ int main() {
     /* xii) Mostrar Livros de um Genero */
     case 12:
       printf("\n--- LIVROS DE UM GENERO ---\n");
-      if (buscar_genero(Lista_estatica_generos, -999) == -1 &&
-          0) { // guard removido
+      if (verificar_quantidade_generos(Lista_estatica_generos)==0) { // guard removido
         printf("Nenhum genero cadastrado.\n");
         break;
       }

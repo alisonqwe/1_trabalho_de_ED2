@@ -1,5 +1,5 @@
-#ifndef ARVORE
-#define ARVORE
+#ifndef CLUBE
+#define CLUBE
 
 # define MAX 100
 
@@ -80,6 +80,7 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
   int buscar_genero(Lista_generos *, int );
   int ler_dados_generos(char *, int *, Lista_generos *);
   Genero criar_genero(int , Livro *);
+  int verificar_quantidade_generos(Lista_generos *);
 
   int verificar_nome_genero(Lista_generos *, char *);
 

@@ -1,4 +1,4 @@
-#include "arvore.h"
+#include "clube_avl.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +11,7 @@ struct data {
   int ano;
 };
 struct assinatura {
+  int autura;
   char *CPF;
   int cod_forma;
   Data data_assinatura;
@@ -21,6 +22,8 @@ struct assinatura {
 };
 
 struct usuario {
+
+  int autura;
   char *CPF;
   char *nome;
   char *endereco;
@@ -47,6 +50,7 @@ struct genero {
 };
 
 struct livro {
+  int autura;
   int ISBN;
   char *titulo;
   char *autor;
@@ -81,11 +85,11 @@ Usuario *buscar_usuario(Usuario *user, char *cpf) {
     if (strcmp(user->CPF, cpf) == 0) {
       achou = user;
 
-    // Se o CPF procurado for menor, busca na subárvore esquerda
+      // Se o CPF procurado for menor, busca na subárvore esquerda
     } else if (strcmp(cpf, user->CPF) < 0) {
       achou = buscar_usuario(user->esq, cpf);
 
-    // Se o CPF procurado for maior, busca na subárvore direita
+      // Se o CPF procurado for maior, busca na subárvore direita
     } else if (strcmp(cpf, user->CPF) > 0) {
       achou = buscar_usuario(user->dir, cpf);
     }
@@ -172,6 +176,7 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
 
   // Aloca memória para o usuário
   Usuario *user = (Usuario *)malloc(sizeof(Usuario));
+  user->autura = 0;
 
   if (user != NULL) {
 
@@ -204,27 +209,29 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
 // Função para inserir um usuário na árvore binária de busca (BST)
 // A árvore é organizada pelo CPF (ordem usando strcmp)
 int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
+  int sucesso = 0;
 
   // Caso base: árvore vazia → insere na raiz
   if (*raiz == NULL) {
     *raiz = novo;
-    return 1; // inserção realizada com sucesso
+    sucesso = 1; // inserção realizada com sucesso
   }
 
   // Se o CPF do novo for menor → vai para esquerda
   if (strcmp(novo->CPF, (*raiz)->CPF) < 0) {
-    return cadastrar_assinantes(&((*raiz)->esq), novo);
+    sucesso = cadastrar_assinantes(&((*raiz)->esq), novo);
   }
 
   // Se for maior → vai para direita
   else if (strcmp(novo->CPF, (*raiz)->CPF) > 0) {
-    return cadastrar_assinantes(&((*raiz)->dir), novo);
+    sucesso = cadastrar_assinantes(&((*raiz)->dir), novo);
   }
 
   // Se for igual → já existe (não permite duplicidade)
   else {
-    return 0;
+    sucesso = 0;
   }
+  return sucesso;
 }
 // -----------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------
@@ -233,7 +240,9 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
 // ii) Cadastrar Forma de Assinaturas
 
 // Função responsável por ler os dados da forma de assinatura
-int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,Lista_generos *r, char *tipo, float *valor_mes,float *valor_ano, Forma_assinatura *raiz) {
+int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,
+                    Lista_generos *r, char *tipo, float *valor_mes,
+                    float *valor_ano, Forma_assinatura *raiz) {
 
   int cod_genero, sucesso = 1;
 
@@ -266,13 +275,13 @@ int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,Lis
 
         // Valida se o gênero existe
         while (buscar_genero(r, cod_genero) == -1) {
-          printf("Codigo do genero nao encontrado, tente novamente %d: ", i + 1);
+          printf("Codigo do genero nao encontrado, tente novamente %d: ",
+                 i + 1);
           scanf("%d", &cod_genero);
         }
 
         // Armazena o gênero escolhido na lista
-        (*lista_generos)->generos[i] =
-            r->generos[buscar_genero(r, cod_genero)];
+        (*lista_generos)->generos[i] = r->generos[buscar_genero(r, cod_genero)];
       }
 
       // Leitura do tipo de encadernação
@@ -323,34 +332,34 @@ Forma_assinatura *buscar_forma(Forma_assinatura *lista, int cod) {
 // -----------------------------------------------------------------------------------------
 
 // Cria um novo nó de forma de assinatura (alocação dinâmica)
-Forma_assinatura *criar_forma(int cod, int num_livros,Lista_generos *lista_generos, char *tipo,float valor_mes, float valor_ano) {
+Forma_assinatura *criar_forma(int cod, int num_livros,
+                              Lista_generos *lista_generos, char *tipo,
+                              float valor_mes, float valor_ano) {
 
   Forma_assinatura *novo = (Forma_assinatura *)malloc(sizeof(Forma_assinatura));
 
   // Verifica falha de alocação
-  if (novo == NULL) {
-    printf("Erro de alocacao!\n");
-    return NULL;
+  if (novo != NULL) {
+
+    // Atribui os valores básicos
+    novo->cod_forma = cod;
+    novo->num_livros = num_livros;
+    novo->lista_generos_assinados = lista_generos;
+    novo->num_generos = lista_generos->quant;
+
+    // Aloca memória para o tipo (string)
+    novo->tipo = (char *)malloc(strlen(tipo) + 1);
+
+    // Copia o conteúdo da string
+    novo->tipo = strcpy(novo->tipo, tipo);
+
+    // Valores financeiros
+    novo->valor_mes = valor_mes;
+    novo->valor_ano = valor_ano;
+
+    // Inicializa o ponteiro da lista
+    novo->prox = NULL;
   }
-
-  // Atribui os valores básicos
-  novo->cod_forma = cod;
-  novo->num_livros = num_livros;
-  novo->lista_generos_assinados = lista_generos;
-  novo->num_generos = lista_generos->quant;
-
-  // Aloca memória para o tipo (string)
-  novo->tipo = (char *)malloc(strlen(tipo) + 1);
-
-  // Copia o conteúdo da string
-  novo->tipo = strcpy(novo->tipo, tipo);
-
-  // Valores financeiros
-  novo->valor_mes = valor_mes;
-  novo->valor_ano = valor_ano;
-
-  // Inicializa o ponteiro da lista
-  novo->prox = NULL;
 
   return novo;
 }
@@ -408,10 +417,11 @@ int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
 
 // Função para validar uma data (dia, mês, ano)
 int validar_data(int dia, int mes, int ano) {
+  int sucesso = 1;
 
   // Verificações básicas
   if (ano < 0 || mes < 1 || mes > 12 || dia < 1) {
-    return 0;
+    sucesso = 0;
   }
 
   int dias_mes;
@@ -435,16 +445,18 @@ int validar_data(int dia, int mes, int ano) {
 
   // Verifica se o dia é válido para o mês
   if (dia > dias_mes) {
-    return 0;
+    sucesso = 0;
   }
 
-  return 1;
+  return sucesso;
 }
 
 // -----------------------------------------------------------------------------------------
 
 // Função responsável por ler e validar os dados da assinatura
-int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,Data **data_vencimento, float *valor, Usuario *user,Forma_assinatura *forma_ass) {
+int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,
+                         Data **data_vencimento, float *valor, Usuario *user,
+                         Forma_assinatura *forma_ass) {
 
   int sucesso = 1;
 
@@ -491,14 +503,12 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,Data **data
         printf("assinatura - ano: ");
         scanf("%d", &(*data_assinatura)->ano);
 
-        if (!validar_data((*data_assinatura)->dia,
-                         (*data_assinatura)->mes,
-                         (*data_assinatura)->ano)) {
+        if (!validar_data((*data_assinatura)->dia, (*data_assinatura)->mes,
+                          (*data_assinatura)->ano)) {
           printf("Data invalida! Digite novamente.\n");
         }
 
-      } while (!validar_data((*data_assinatura)->dia,
-                             (*data_assinatura)->mes,
+      } while (!validar_data((*data_assinatura)->dia, (*data_assinatura)->mes,
                              (*data_assinatura)->ano));
 
       // ================= DATA DE VENCIMENTO =================
@@ -514,14 +524,12 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,Data **data
         printf("vencimento - ano: ");
         scanf("%d", &(*data_vencimento)->ano);
 
-        if (!validar_data((*data_vencimento)->dia,
-                         (*data_vencimento)->mes,
-                         (*data_vencimento)->ano)) {
+        if (!validar_data((*data_vencimento)->dia, (*data_vencimento)->mes,
+                          (*data_vencimento)->ano)) {
           printf("Data invalida! Digite novamente.\n");
         }
 
-      } while (!validar_data((*data_vencimento)->dia,
-                             (*data_vencimento)->mes,
+      } while (!validar_data((*data_vencimento)->dia, (*data_vencimento)->mes,
                              (*data_vencimento)->ano));
 
       // Leitura do valor
@@ -536,7 +544,8 @@ int ler_dados_assinatura(char *cpf, int *cod, Data **data_assinatura,Data **data
 // -----------------------------------------------------------------------------------------
 
 // Função para criar uma nova assinatura (alocação dinâmica)
-Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,Data *vencimento, float valor) {
+Assinatura *criar_assinatura(char *cpf, int cod, Data *assinatura,
+                             Data *vencimento, float valor) {
 
   Assinatura *nova = (Assinatura *)malloc(sizeof(Assinatura));
 
@@ -583,11 +592,11 @@ Assinatura *buscar_assinaturas(Assinatura *raiz, char *cpf) {
     if (strcmp(raiz->CPF, cpf) == 0) {
       achou = raiz;
 
-    // Vai para esquerda
+      // Vai para esquerda
     } else if (strcmp(cpf, raiz->CPF) < 0) {
       achou = buscar_assinaturas(raiz->esq, cpf);
 
-    // Vai para direita
+      // Vai para direita
     } else if (strcmp(cpf, raiz->CPF) > 0) {
       achou = buscar_assinaturas(raiz->dir, cpf);
     }
@@ -611,11 +620,11 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
       *Raiz = nova;
       sucesso = 1;
 
-    // Vai para esquerda
+      // Vai para esquerda
     } else if (strcmp(nova->CPF, (*Raiz)->CPF) < 0) {
       sucesso = cadastra_assinatura(&(*Raiz)->esq, nova);
 
-    // Vai para direita
+      // Vai para direita
     } else if (strcmp(nova->CPF, (*Raiz)->CPF) > 0) {
       sucesso = cadastra_assinatura(&(*Raiz)->dir, nova);
 
@@ -643,6 +652,20 @@ Lista_generos *iniciar_lista(Lista_generos *L) {
   // Retorna a lista criada
   return L;
 }
+// função que vai devolver a quantidade de generos existente
+// ----------------------------------------------------------------------
+int verificar_quantidade_generos(Lista_generos *raiz){
+
+  int quant =raiz->quant;
+
+
+
+  return quant;
+}
+
+
+// ----------------------------------------------------------------------
+
 
 // ----------------------------------------------------------------------
 // Função que busca um gênero pelo código
@@ -650,17 +673,17 @@ Lista_generos *iniciar_lista(Lista_generos *L) {
 // Caso contrário, retorna -1
 int buscar_genero(Lista_generos *L, int cod) {
 
-  int achou = -1;   // valor padrão (não encontrado)
-  int i = 0;        // índice para percorrer o vetor
-  int parar = 0;    // controle para parar o loop quando encontrar
+  int achou = -1; // valor padrão (não encontrado)
+  int i = 0;      // índice para percorrer o vetor
+  int parar = 0;  // controle para parar o loop quando encontrar
 
   // Percorre o vetor até o fim ou até encontrar
   while (i < L->quant && parar == 0) {
 
     // Se encontrou o código
     if (L->generos[i].cod_genero == cod) {
-      achou = i;    // guarda a posição
-      parar = 1;    // encerra o loop
+      achou = i; // guarda a posição
+      parar = 1; // encerra o loop
     }
 
     i++;
@@ -682,8 +705,7 @@ int verificar_nome_genero(Lista_generos *L, char *nome) {
   while (i < L->quant && achou == 0) {
 
     // Verifica se o nome não é NULL e se é igual ao informado
-    if (L->generos[i].nome != NULL &&
-        strcmp(L->generos[i].nome, nome) == 0) {
+    if (L->generos[i].nome != NULL && strcmp(L->generos[i].nome, nome) == 0) {
 
       achou = 1; // nome já existe
     } else {
@@ -714,9 +736,8 @@ int ler_dados_generos(char *nome, int *cod, Lista_generos *L) {
   i = buscar_genero(L, *cod);
 
   // Verifica condições para permitir cadastro do nome
-  if (i >= 0 && 
-      L->generos[i].end_livro != NULL && // já possui livros
-      L->generos[i].nome == NULL) {      // ainda não tem nome
+  if (i >= 0 && L->generos[i].end_livro != NULL && // já possui livros
+      L->generos[i].nome == NULL) {                // ainda não tem nome
 
     printf("Digite o nome do genero \n");
     scanf(" %99[^\n]", nome);
@@ -740,9 +761,9 @@ Genero criar_genero(int cod, Livro *L) {
 
   Genero G;
 
-  G.nome = NULL;          // nome ainda não cadastrado
-  G.cod_genero = cod;     // código do gênero
-  G.end_livro = L;        // ponteiro para lista/árvore de livros
+  G.nome = NULL;      // nome ainda não cadastrado
+  G.cod_genero = cod; // código do gênero
+  G.end_livro = L;    // ponteiro para lista/árvore de livros
 
   return G;
 }
@@ -757,8 +778,7 @@ void organizar_lista_generos(Lista_generos **L) {
     for (int k = 0; k < (*L)->quant - i - 1; k++) {
 
       // Se o código atual for maior que o próximo → troca
-      if ((*L)->generos[k].cod_genero >
-          (*L)->generos[k + 1].cod_genero) {
+      if ((*L)->generos[k].cod_genero > (*L)->generos[k + 1].cod_genero) {
 
         // Troca os elementos
         Genero aux = (*L)->generos[k];
@@ -800,7 +820,8 @@ int cadastra_genero(Lista_generos **L, int cod, char *nome) {
 // v) Cadastrar Livros:
 
 // Função que lê os dados do livro digitados pelo usuário
-void ler_dados_livro(int *isbn, char *titulo, char *autor, char *editoria,int *edicao, int *ano, int *cod_genero, Livro *L) {
+void ler_dados_livro(int *isbn, char *titulo, char *autor, char *editoria,
+                     int *edicao, int *ano, int *cod_genero, Livro *L) {
 
   // Leitura do ISBN
   printf("ISBN: ");
@@ -859,11 +880,11 @@ int buscar_livros(Livro *r, int isbn) {
     if (r->ISBN == isbn) {
       achou = 1;
 
-    // Busca na subárvore esquerda
+      // Busca na subárvore esquerda
     } else if (isbn < r->ISBN) {
       achou = buscar_livros(r->esq, isbn);
 
-    // Busca na subárvore direita
+      // Busca na subárvore direita
     } else if (isbn > r->ISBN) {
       achou = buscar_livros(r->dir, isbn);
 
@@ -877,7 +898,8 @@ int buscar_livros(Livro *r, int isbn) {
 
 // ----------------------------------------------------------------------
 // Função que cria (aloca) um novo livro
-Livro *criar_livro(int isbn, char *titulo, char *autor, char *editora,int edicao, int ano) {
+Livro *criar_livro(int isbn, char *titulo, char *autor, char *editora,
+                   int edicao, int ano) {
 
   // Aloca memória para o livro
   Livro *novo = (Livro *)malloc(sizeof(Livro));
@@ -921,11 +943,11 @@ int Cadastrar_Livros(Livro **raiz, Livro *novo) {
         sucesso = 1;
       }
 
-    // Inserção na esquerda
+      // Inserção na esquerda
     } else if (novo->ISBN < (*raiz)->ISBN) {
       sucesso = Cadastrar_Livros(&((*raiz)->esq), novo);
 
-    // Inserção na direita
+      // Inserção na direita
     } else if (novo->ISBN > (*raiz)->ISBN) {
       sucesso = Cadastrar_Livros(&((*raiz)->dir), novo);
 
@@ -1098,18 +1120,16 @@ void mostrar_livros(Livro *l) {
     // Exibe os dados do livro atual
     printf("\nDados do livro \n");
 
-    printf("ISBN : %d\n", l->ISBN);              // Código do livro
-    printf("Titulo : %s\n", l->titulo);          // Título
-    printf("Autor : %s\n", l->autor);            // Autor
-    printf("Editora : %s\n", l->editora);        // Editora
-    printf("Edição : %d\n", l->edicao);          // Edição
+    printf("ISBN : %d\n", l->ISBN);                     // Código do livro
+    printf("Titulo : %s\n", l->titulo);                 // Título
+    printf("Autor : %s\n", l->autor);                   // Autor
+    printf("Editora : %s\n", l->editora);               // Editora
+    printf("Edição : %d\n", l->edicao);                 // Edição
     printf("Ano Publicação : %d\n", l->ano_publicacao); // Ano
-
   }
 }
 
 // ----------------------------------------------------------------------
-
 
 // Função responsável por mostrar todos os gêneros cadastrados
 // Percorre a lista estática (vetor) de gêneros utilizando um índice
@@ -1196,7 +1216,6 @@ void mostrar_livros_por_genero(Lista_generos *L, int cod) {
     printf("Genero nao encontrado!\n");
   }
 }
-
 
 // Função recursiva para buscar CPF na árvore
 // e mostrar a data de vencimento
@@ -1307,7 +1326,7 @@ Assinatura *so_um_filho(Assinatura *raiz) {
   if (raiz->dir == NULL && raiz->esq != NULL) {
     end_filho = raiz->esq;
 
-  // apenas filho direito
+    // apenas filho direito
   } else if (raiz->dir != NULL && raiz->esq == NULL) {
     end_filho = raiz->dir;
 
@@ -1340,14 +1359,14 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
         (*raiz) = NULL;
         free(aux);
 
-      // ---------------- CASO 2: um filho ----------------
+        // ---------------- CASO 2: um filho ----------------
       } else if ((end_filho = so_um_filho((*raiz))) != NULL) {
 
         aux = (*raiz);
         (*raiz) = end_filho;
         free(aux);
 
-      // ---------------- CASO 3: dois filhos ----------------
+        // ---------------- CASO 3: dois filhos ----------------
       } else {
 
         // pega sucessor (menor da subárvore direita)
@@ -1370,11 +1389,11 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
         }
       }
 
-    // busca na esquerda
+      // busca na esquerda
     } else if (strcmp(cpf, (*raiz)->CPF) < 0) {
       remover = remover_auxiliar(&((*raiz)->esq), cpf);
 
-    // busca na direita
+      // busca na direita
     } else {
       remover = remover_auxiliar(&((*raiz)->dir), cpf);
     }
@@ -1454,11 +1473,11 @@ Usuario *so_um_filho_assinante(Usuario *raiz) {
   if (raiz->dir == NULL && raiz->esq != NULL) {
     end_filho = raiz->esq;
 
-  // Apenas filho à direita
+    // Apenas filho à direita
   } else if (raiz->dir != NULL && raiz->esq == NULL) {
     end_filho = raiz->dir;
 
-  // Tem dois filhos ou nenhum
+    // Tem dois filhos ou nenhum
   } else {
     end_filho = NULL;
   }
@@ -1509,14 +1528,14 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
         (*raiz) = NULL; // remove o nó
         free(aux);      // libera memória
 
-      // ---------------- CASO 2: Um filho ----------------
+        // ---------------- CASO 2: Um filho ----------------
       } else if ((end_filho = so_um_filho_assinante((*raiz))) != NULL) {
 
         aux = (*raiz);
         (*raiz) = end_filho; // conecta o filho no lugar do nó
         free(aux);
 
-      // ---------------- CASO 3: Dois filhos ----------------
+        // ---------------- CASO 3: Dois filhos ----------------
       } else {
 
         // Busca o menor da subárvore direita (sucessor)
@@ -1531,19 +1550,18 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
           (*raiz)->data_nascimento = end_filho->data_nascimento;
 
           // Remove o sucessor (recursivamente)
-          remover = remover_auxiliar_assinante(&((*raiz)->dir),
-                                               end_filho->CPF);
+          remover = remover_auxiliar_assinante(&((*raiz)->dir), end_filho->CPF);
         } else {
           remover = 0;
         }
       }
 
-    // Se o CPF procurado é menor → vai para esquerda
+      // Se o CPF procurado é menor → vai para esquerda
     } else if (strcmp(cpf, (*raiz)->CPF) < 0) {
 
       remover = remover_auxiliar_assinante(&((*raiz)->esq), cpf);
 
-    // Se é maior → vai para direita
+      // Se é maior → vai para direita
     } else {
 
       remover = remover_auxiliar_assinante(&((*raiz)->dir), cpf);
