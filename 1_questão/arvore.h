@@ -106,12 +106,14 @@ int Cadastrar_Livros(Livro **, Livro *);
 int cadastra_livro_genero(Livro * , int , Lista_generos **);
 
 // ------------------------------------------------------------
-
-void mostar_livros(Livro *, int );
-// ------------------------------------------------------------
 // vi) Mostrar todos assinantes cadastrados
 void mostrar_usuarios(Usuario *);
 // ------------------------------------------------------------
+
+void mostrar_livros_aux(Livro *, int *) ;
+void mostar_livros(Livro * );
+// ------------------------------------------------------------
+
 
 
 // ------------------------------------------------------------
