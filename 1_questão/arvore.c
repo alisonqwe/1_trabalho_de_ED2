@@ -233,9 +233,7 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
 // ii) Cadastrar Forma de Assinaturas
 
 // Função responsável por ler os dados da forma de assinatura
-int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,
-                    Lista_generos *r, char *tipo, float *valor_mes,
-                    float *valor_ano, Forma_assinatura *raiz) {
+int ler_dados_forma(int *cod, int *num_livros, Lista_generos **lista_generos,Lista_generos *r, char *tipo, float *valor_mes,float *valor_ano, Forma_assinatura *raiz) {
 
   int cod_genero, sucesso = 1;
 
@@ -1092,16 +1090,13 @@ void mostrar_formas(Forma_assinatura *lista) {
 // Função auxiliar (recursiva)
 // Responsável por percorrer a árvore e exibir os livros
 // Usa ponteiro para manter um contador único entre todas as chamadas
-void mostrar_livros_aux(Livro *l, int *i) {
+void mostrar_livros(Livro *l) {
 
   // Verifica se o nó atual existe
   if (l != NULL) {
 
-    // Incrementa o contador (mesma variável para todas as chamadas)
-    (*i)++;
-
     // Exibe os dados do livro atual
-    printf("\nDados do livro %d \n", *i);
+    printf("\nDados do livro \n");
 
     printf("ISBN : %d\n", l->ISBN);              // Código do livro
     printf("Titulo : %s\n", l->titulo);          // Título
@@ -1110,27 +1105,11 @@ void mostrar_livros_aux(Livro *l, int *i) {
     printf("Edição : %d\n", l->edicao);          // Edição
     printf("Ano Publicação : %d\n", l->ano_publicacao); // Ano
 
-    // Chamada recursiva para a subárvore esquerda
-    // Usa o mesmo ponteiro (mesmo contador)
-    mostrar_livros_aux(l->esq, i);
-
-    // Chamada recursiva para a subárvore direita
-    // Continua usando o mesmo contador
-    mostrar_livros_aux(l->dir, i);
   }
 }
 
 // ----------------------------------------------------------------------
-// Função principal (interface para o usuário)
-// Responsável por iniciar o contador corretamente
-void mostar_livros(Livro *l) {
 
-  int i = 0; // inicializa contador (sempre começa do zero)
-
-  // Passa o endereço de i para a função recursiva
-  // Isso garante que todas as chamadas compartilhem a mesma variável
-  mostrar_livros_aux(l, &i);
-}
 
 // Função responsável por mostrar todos os gêneros cadastrados
 // Percorre a lista estática (vetor) de gêneros utilizando um índice
@@ -1615,4 +1594,5 @@ Data *alocar_data(Data *date) {
 
   return date;
 }
+
 // ------------------------------------------------------------
