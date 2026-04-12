@@ -11,7 +11,7 @@ struct data {
   int ano;
 };
 struct assinatura {
-  int autura;
+
   char *CPF;
   int cod_forma;
   Data data_assinatura;
@@ -23,7 +23,7 @@ struct assinatura {
 
 struct usuario {
 
-  int autura;
+  
   char *CPF;
   char *nome;
   char *endereco;
@@ -50,7 +50,7 @@ struct genero {
 };
 
 struct livro {
-  int autura;
+  
   int ISBN;
   char *titulo;
   char *autor;
@@ -176,7 +176,7 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
 
   // Aloca memória para o usuário
   Usuario *user = (Usuario *)malloc(sizeof(Usuario));
-  user->autura = 0;
+
 
   if (user != NULL) {
 
