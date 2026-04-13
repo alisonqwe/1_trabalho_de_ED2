@@ -231,6 +231,7 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
   }
 
   if (sucesso) {
+    // se deu tudo certo inserir na arvore, nescecita atualizar a altura dos no, e fazer o balanceamento
 
     (*raiz)->altura = 1 + maior(atualizar_altura_usuario((*raiz)->esq),
                                 atualizar_altura_usuario((*raiz)->dir));
@@ -248,7 +249,8 @@ int fator_balanceamento_usuario(Usuario *raiz) {
 
   return fb;
 }
-
+// função principal do balanceamento onde vai verificar o fator balanceamento do no, e se tiver desbalanceado 
+// verifica tambem o fb do no filho para saber de vai ser uma rotação simples ou uma dupla 
 void balancear_usuario(Usuario **raiz) {
   int fb;
   if (*raiz != NULL) {
@@ -256,9 +258,9 @@ void balancear_usuario(Usuario **raiz) {
     fb = fator_balanceamento_usuario((*raiz));
 
     if (fb == 2) {
-
+      // se esta debalanceado, verificar verifica para qual lado o filho vai estar pedente
       int fb_esq = fator_balanceamento_usuario((*raiz)->esq);
-
+      // se o filho estiver para o lado contrario, ou seja o seu fb negativo, faz primero uma rotação nele 
       if (fb_esq < 0) {
 
         rotacao_esq_usuario(&((*raiz)->esq));
@@ -266,9 +268,9 @@ void balancear_usuario(Usuario **raiz) {
       rotacao_dir_usuario(raiz);
 
     } else if (fb == -2) {
-
+       // se esta debalanceado, verificar verifica para qual lado o filho vai estar pedente
       int fb_dir = fator_balanceamento_usuario((*raiz)->dir);
-
+       // se o filho estiver para o lado contrario, ou seja o seu fb positivo, faz primero uma rotação nele 
       if (fb_dir > 0) {
         rotacao_dir_usuario(&((*raiz)->dir));
       }
@@ -276,6 +278,7 @@ void balancear_usuario(Usuario **raiz) {
     }
   }
 }
+// função que vai retornar o maior elemento
 int maior(int a, int b) {
 
   int maior;
@@ -288,6 +291,7 @@ int maior(int a, int b) {
 
   return maior;
 }
+// função que vai retornar a altura do no atual
 int atualizar_altura_usuario(Usuario *raiz) {
   int alt;
 
@@ -300,31 +304,31 @@ int atualizar_altura_usuario(Usuario *raiz) {
 
   return alt;
 }
-
+// função que vai fazer a rotação do no para a esquerda 
 void rotacao_dir_usuario(Usuario **raiz) {
 
   Usuario *auxiliar = (*raiz)->esq;
   (*raiz)->esq = auxiliar->dir;
   auxiliar->dir = (*raiz);
-
+  // atualiza a altura do no que fez a rotação ja que ele mudou de lugar 
   (*raiz)->altura =
       1 + maior(atualizar_altura_usuario((*raiz)->esq), atualizar_altura_usuario((*raiz)->dir));
-
+  // atuliza a altura do no que trocou de lugar com a tambem 
   auxiliar->altura = 1 + maior(atualizar_altura_usuario(auxiliar->esq),
                                atualizar_altura_usuario(auxiliar->dir));
 
   (*raiz) = auxiliar;
 }
-
+// função que vai fazer a rotação do no para a direita 
 void rotacao_esq_usuario(Usuario **raiz) {
 
   Usuario *auxiliar = (*raiz)->dir;
   (*raiz)->dir = auxiliar->esq;
   auxiliar->esq = (*raiz);
-
+  // atualiza a altura do no que fez a rotação ja que ele mudou de lugar 
   (*raiz)->altura =
       1 + maior(atualizar_altura_usuario((*raiz)->esq), atualizar_altura_usuario((*raiz)->dir));
-
+  // atuliza a altura do no que trocou de lugar com a tambem 
   auxiliar->altura = 1 + maior(atualizar_altura_usuario(auxiliar->esq),
                                atualizar_altura_usuario(auxiliar->dir));
 
@@ -739,6 +743,7 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
   }
 
   if (sucesso) {
+    // se deu tudo certo inserir na arvore, nescecita atualizar a altura dos no, e fazer o balanceamento
     (*Raiz)->altura =1 + maior(atualizar_altura_assinatura((*Raiz)->esq), atualizar_altura_assinatura((*Raiz)->dir));
 
     balancear_assinatura(Raiz);
@@ -753,23 +758,26 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
 
 // funções que vai fazer o balanceamento da arvore avl
 
+
+
+// função que vai devolver o fb do no atual
 int fator_balanceamento_assinatura(Assinatura *raiz) {
 
   int fb = atualizar_altura_assinatura(raiz->esq) - atualizar_altura_assinatura(raiz->dir);
 
   return fb;
 }
-
+// função principal que vai balancear a arvore se preciso 
 void balancear_assinatura(Assinatura **raiz) {
   int fb;
   if (*raiz != NULL) {
-
+    // recebe o fb do no para depois verificar se é preciso balancear 
     fb = fator_balanceamento_assinatura((*raiz));
 
     if (fb == 2) {
-
+      // recebe o fb do no filho tambem pois precisa verifica para qual lado ele esta pedente
       int fb_esq = fator_balanceamento_assinatura((*raiz)->esq);
-
+      // se tiver pedente para o lado contrado, ou seja o fb de um positivo e do outro negativo vai necessitar de uma rotação dupla
       if (fb_esq < 0) {
 
         rotacao_esq_assinatura(&((*raiz)->esq));
@@ -777,9 +785,9 @@ void balancear_assinatura(Assinatura **raiz) {
       rotacao_dir_assinatura(raiz);
 
     } else if (fb == -2) {
-
+         // recebe o fb do no filho tambem pois precisa verifica para qual lado ele esta pedente
       int fb_dir = fator_balanceamento_assinatura((*raiz)->dir);
-
+      // se tiver pedente para o lado contrado, ou seja o fb de um positivo e do outro negativo vai necessitar de uma rotação dupla
       if (fb_dir > 0) {
         rotacao_dir_assinatura(&((*raiz)->dir));
       }
@@ -787,7 +795,7 @@ void balancear_assinatura(Assinatura **raiz) {
     }
   }
 }
-
+// função que vai devolver a altura do no atual
 int atualizar_altura_assinatura(Assinatura *raiz) {
   int alt;
 
@@ -800,31 +808,31 @@ int atualizar_altura_assinatura(Assinatura *raiz) {
 
   return alt;
 }
-
+// função que vai fazer a rotação do no para a direita
 void rotacao_dir_assinatura(Assinatura **raiz) {
 
   Assinatura *auxiliar = (*raiz)->esq;
   (*raiz)->esq = auxiliar->dir;
   auxiliar->dir = (*raiz);
-
+  // atualiza a altura do no que fez a rotação ja que ele mudou de lugar 
   (*raiz)->altura =
       1 + maior(atualizar_altura_assinatura((*raiz)->esq), atualizar_altura_assinatura((*raiz)->dir));
-
+    // atuliza a altura do no que trocou de lugar com a tambem 
   auxiliar->altura = 1 + maior(atualizar_altura_assinatura(auxiliar->esq),
                                atualizar_altura_assinatura(auxiliar->dir));
 
   (*raiz) = auxiliar;
 }
-
+// função que vai fazer a rotação do no para a esquerda
 void rotacao_esq_assinatura(Assinatura **raiz) {
 
   Assinatura *auxiliar = (*raiz)->dir;
   (*raiz)->dir = auxiliar->esq;
   auxiliar->esq = (*raiz);
-
+  // atualiza a altura do no que fez a rotação ja que ele mudou de lugar 
   (*raiz)->altura =
       1 + maior(atualizar_altura_assinatura((*raiz)->esq), atualizar_altura_assinatura((*raiz)->dir));
-
+    // atuliza a altura do no que trocou de lugar com a tambem 
   auxiliar->altura = 1 + maior(atualizar_altura_assinatura(auxiliar->esq),
                                atualizar_altura_assinatura(auxiliar->dir));
 
@@ -1148,8 +1156,9 @@ int Cadastrar_Livros(Livro **raiz, Livro *novo) {
     }
 
     if (sucesso) {
-
+        // se deu tudo certo inserir na arvore, nescecita atualizar a altura dos no, e fazer o balanceamento
         (*raiz)->altura=1+ maior(atualizar_altura_livro((*raiz)->esq), atualizar_altura_livro((*raiz)->dir));
+
         balancear_livro(raiz);
     
     }
@@ -1163,23 +1172,25 @@ int Cadastrar_Livros(Livro **raiz, Livro *novo) {
 
 // funções que vai fazer o balanceamento da arvore avl
 
+
+// função que vai retornar o fb do no atual
 int fator_balanceamento_livro(Livro *raiz) {
 
   int fb = atualizar_altura_livro(raiz->esq) - atualizar_altura_livro(raiz->dir);
 
   return fb;
 }
-
+// função principal que vai balancear a arvore se preciso 
 void balancear_livro(Livro **raiz) {
   int fb;
   if (*raiz != NULL) {
-
+    // recebe o fb do  no para verifica se esta pendente e para qual lado 
     fb = fator_balanceamento_livro((*raiz));
 
     if (fb == 2) {
-
+      // recebe o fb do no filho para verificar para qual lado ele esta pendente
       int fb_esq = fator_balanceamento_livro((*raiz)->esq);
-
+       // se tiver pedente para o lado contrado, ou seja o fb de um positivo e do outro negativo vai necessitar de uma rotação dupla
       if (fb_esq < 0) {
 
         rotacao_esq_livro(&((*raiz)->esq));
@@ -1187,9 +1198,9 @@ void balancear_livro(Livro **raiz) {
       rotacao_dir_livro(raiz);
 
     } else if (fb == -2) {
-
+      // recebe o fb do no filho para verificar para qual lado ele esta pendente
       int fb_dir = fator_balanceamento_livro((*raiz)->dir);
-
+       // se tiver pedente para o lado contrado, ou seja o fb de um positivo e do outro negativo vai necessitar de uma rotação dupla
       if (fb_dir > 0) {
         rotacao_dir_livro(&((*raiz)->dir));
       }
@@ -1198,6 +1209,8 @@ void balancear_livro(Livro **raiz) {
   }
 }
 
+
+// função que vai devolver a altura do no atual
 int atualizar_altura_livro(Livro *raiz) {
   int alt;
 
@@ -1210,31 +1223,32 @@ int atualizar_altura_livro(Livro *raiz) {
 
   return alt;
 }
-
+// função que vai rotacionar para a direita e atualizar a altura dos nos
 void rotacao_dir_livro(Livro **raiz) {
 
   Livro *auxiliar = (*raiz)->esq;
   (*raiz)->esq = auxiliar->dir;
   auxiliar->dir = (*raiz);
-
+  // atualiza a altura do no raiz que trocou de lugar
   (*raiz)->altura =
       1 + maior(atualizar_altura_livro((*raiz)->esq), atualizar_altura_livro((*raiz)->dir));
-
+   // e atualiza a altura do no auxiliar que trocou de lugar com a raiz
   auxiliar->altura = 1 + maior(atualizar_altura_livro(auxiliar->esq),
                                atualizar_altura_livro(auxiliar->dir));
 
   (*raiz) = auxiliar;
 }
-
+// função que vai rotacionar para a esquerda e atualizar a altura dos nos
 void rotacao_esq_livro(Livro **raiz) {
 
   Livro *auxiliar = (*raiz)->dir;
   (*raiz)->dir = auxiliar->esq;
   auxiliar->esq = (*raiz);
 
+  // atualiza a altura do no raiz que trocou de lugar
   (*raiz)->altura =
       1 + maior(atualizar_altura_livro((*raiz)->esq), atualizar_altura_livro((*raiz)->dir));
-
+  // e atualiza a altura do no auxiliar que trocou de lugar com a raiz
   auxiliar->altura = 1 + maior(atualizar_altura_livro(auxiliar->esq),
                                atualizar_altura_livro(auxiliar->dir));
 
@@ -1687,6 +1701,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
     remover = 0; // não encontrou
   }
   if (remover && (*raiz)!=NULL) {
+     // se removel e a raiz não for nula ou seja não removel o ultimo elemento, atualiza a altura e faz o balanceamento
     (*raiz)->altura =1 + maior(atualizar_altura_assinatura((*raiz)->esq), atualizar_altura_assinatura((*raiz)->dir));
 
     balancear_assinatura(raiz);
@@ -1870,6 +1885,7 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
     remover = 0; // não encontrou
   }
   if (remover && (*raiz) != NULL) {
+    // se removel e a raiz não for nula ou seja não removel o ultimo elemento, atualiza a altura e faz o balanceamento
     (*raiz)->altura = 1 + maior(atualizar_altura_usuario((*raiz)->esq),
                                 atualizar_altura_usuario((*raiz)->dir));
 
