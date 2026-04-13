@@ -23,7 +23,6 @@ struct assinatura {
 
 struct usuario {
 
-  
   char *CPF;
   char *nome;
   char *endereco;
@@ -50,7 +49,7 @@ struct genero {
 };
 
 struct livro {
-  
+
   int ISBN;
   char *titulo;
   char *autor;
@@ -177,7 +176,6 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
   // Aloca memória para o usuário
   Usuario *user = (Usuario *)malloc(sizeof(Usuario));
 
-
   if (user != NULL) {
 
     // Aloca memória para as strings (CPF, nome, endereço)
@@ -215,20 +213,15 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
   if (*raiz == NULL) {
     *raiz = novo;
     sucesso = 1; // inserção realizada com sucesso
-  }
-
-  // Se o CPF do novo for menor → vai para esquerda
-  if (strcmp(novo->CPF, (*raiz)->CPF) < 0) {
+                 // Se o CPF do novo for menor → vai para esquerda
+  } else if (strcmp(novo->CPF, (*raiz)->CPF) < 0) {
     sucesso = cadastrar_assinantes(&((*raiz)->esq), novo);
-  }
 
-  // Se for maior → vai para direita
-  else if (strcmp(novo->CPF, (*raiz)->CPF) > 0) {
+    // Se for maior → vai para direita
+  } else if (strcmp(novo->CPF, (*raiz)->CPF) > 0) {
     sucesso = cadastrar_assinantes(&((*raiz)->dir), novo);
-  }
-
-  // Se for igual → já existe (não permite duplicidade)
-  else {
+    // Se for igual → já existe (não permite duplicidade)
+  } else {
     sucesso = 0;
   }
   return sucesso;
@@ -654,18 +647,14 @@ Lista_generos *iniciar_lista(Lista_generos *L) {
 }
 // função que vai devolver a quantidade de generos existente
 // ----------------------------------------------------------------------
-int verificar_quantidade_generos(Lista_generos *raiz){
+int verificar_quantidade_generos(Lista_generos *raiz) {
 
-  int quant =raiz->quant;
-
-
+  int quant = raiz->quant;
 
   return quant;
 }
 
-
 // ----------------------------------------------------------------------
-
 
 // ----------------------------------------------------------------------
 // Função que busca um gênero pelo código
@@ -1117,6 +1106,7 @@ void mostrar_livros(Livro *l) {
   // Verifica se o nó atual existe
   if (l != NULL) {
 
+      mostrar_livros(l->esq);   
     // Exibe os dados do livro atual
     printf("\nDados do livro \n");
 
@@ -1126,6 +1116,9 @@ void mostrar_livros(Livro *l) {
     printf("Editora : %s\n", l->editora);               // Editora
     printf("Edição : %d\n", l->edicao);                 // Edição
     printf("Ano Publicação : %d\n", l->ano_publicacao); // Ano
+
+
+     mostrar_livros(l->dir);     
   }
 }
 
@@ -1203,7 +1196,7 @@ void mostrar_livros_por_genero(Lista_generos *L, int cod) {
     if (L->generos[i].cod_genero == cod) {
 
       // Chama a função correta (que reinicia o contador)
-      mostar_livros(L->generos[i].end_livro);
+      mostrar_livros(L->generos[i].end_livro);
 
       achou = 1;
     }
@@ -1356,7 +1349,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       if (ehfolha((*raiz)) == 1) {
 
         aux = (*raiz);
-         free(aux->CPF);
+        free(aux->CPF);
         (*raiz) = NULL;
         free(aux);
 
@@ -1364,7 +1357,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       } else if ((end_filho = so_um_filho((*raiz))) != NULL) {
 
         aux = (*raiz);
-         free(aux->CPF);
+        free(aux->CPF);
         (*raiz) = end_filho;
         free(aux);
 
@@ -1527,7 +1520,7 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
       if (ehfolha_assinante((*raiz)) == 1) {
 
         aux = (*raiz);
-         free(aux->CPF);
+        free(aux->CPF);
         free(aux->nome);
         free(aux->endereco);
         (*raiz) = NULL; // remove o nó
@@ -1537,7 +1530,7 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
       } else if ((end_filho = so_um_filho_assinante((*raiz))) != NULL) {
 
         aux = (*raiz);
-         free(aux->CPF);
+        free(aux->CPF);
         free(aux->nome);
         free(aux->endereco);
         (*raiz) = end_filho; // conecta o filho no lugar do nó
