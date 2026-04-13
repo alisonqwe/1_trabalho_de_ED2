@@ -1356,6 +1356,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       if (ehfolha((*raiz)) == 1) {
 
         aux = (*raiz);
+         free(aux->CPF);
         (*raiz) = NULL;
         free(aux);
 
@@ -1363,6 +1364,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       } else if ((end_filho = so_um_filho((*raiz))) != NULL) {
 
         aux = (*raiz);
+         free(aux->CPF);
         (*raiz) = end_filho;
         free(aux);
 
@@ -1525,6 +1527,9 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
       if (ehfolha_assinante((*raiz)) == 1) {
 
         aux = (*raiz);
+         free(aux->CPF);
+        free(aux->nome);
+        free(aux->endereco);
         (*raiz) = NULL; // remove o nó
         free(aux);      // libera memória
 
@@ -1532,6 +1537,9 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
       } else if ((end_filho = so_um_filho_assinante((*raiz))) != NULL) {
 
         aux = (*raiz);
+         free(aux->CPF);
+        free(aux->nome);
+        free(aux->endereco);
         (*raiz) = end_filho; // conecta o filho no lugar do nó
         free(aux);
 

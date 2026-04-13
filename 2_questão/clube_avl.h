@@ -36,6 +36,17 @@ int verificar_cpf(char *);
 Usuario *criar_usuario(char *, char *, char*, Data*);
 
 int cadastrar_assinantes(Usuario **, Usuario *);
+
+// ------------------------------------------------------------
+// funções que precisa para se tornar uma arvore avl 
+int fator_balanceamento_usuario(Usuario *);
+void balancear_usuario(Usuario **);
+int  atualizar_altura_usuario(Usuario *);
+void rotacao_esq_usuario(Usuario **);
+void rotacao_dir_usuario(Usuario **);
+int maior(int , int );
+// ------------------------------------------------------------
+
 // ------------------------------------------------------------
 
 
@@ -70,6 +81,17 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
 
 
 
+// funções que precisa para se tornar uma arvore avl 
+int fator_balanceamento_assinatura(Assinatura *);
+void balancear_assinatura(Assinatura **);
+int  atualizar_altura_assinatura(Assinatura *);
+void rotacao_esq_assinatura(Assinatura **);
+void rotacao_dir_assinatura(Assinatura **);
+// ------------------------------------------------------------
+
+
+
+
 // ------------------------------------------------------------
 
 
@@ -88,6 +110,10 @@ int cadastra_assinatura(Assinatura **, Assinatura *);
 
   int cadastra_genero(Lista_generos**, int , char*);
 
+
+
+
+
 // ------------------------------------------------------------
 
 
@@ -105,6 +131,19 @@ int Cadastrar_Livros(Livro **, Livro *);
 
 
 int cadastra_livro_genero(Livro * , int , Lista_generos **);
+
+
+
+
+
+
+// funções que precisa para se tornar uma arvore avl 
+int fator_balanceamento_livro(Livro *);
+void balancear_livro(Livro **);
+int  atualizar_altura_livro(Livro *);
+void rotacao_esq_livro(Livro **);
+void rotacao_dir_livro(Livro **);
+// ------------------------------------------------------------
 
 // ------------------------------------------------------------
 // vi) Mostrar todos assinantes cadastrados

@@ -11,7 +11,7 @@ struct data {
   int ano;
 };
 struct assinatura {
-  int autura;
+  int altura;
   char *CPF;
   int cod_forma;
   Data data_assinatura;
@@ -23,7 +23,7 @@ struct assinatura {
 
 struct usuario {
 
-  int autura;
+  int altura;
   char *CPF;
   char *nome;
   char *endereco;
@@ -50,7 +50,7 @@ struct genero {
 };
 
 struct livro {
-  int autura;
+  int altura;
   int ISBN;
   char *titulo;
   char *autor;
@@ -176,7 +176,6 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
 
   // Aloca memória para o usuário
   Usuario *user = (Usuario *)malloc(sizeof(Usuario));
-  user->autura = 0;
 
   if (user != NULL) {
 
@@ -198,6 +197,8 @@ Usuario *criar_usuario(char *nome, char *cpf, char *endereco, Data *nasciento) {
     // Inicializa os ponteiros da árvore
     user->dir = NULL;
     user->esq = NULL;
+    // inicialização da altura
+    user->altura = 0;
   }
 
   // Retorna o usuário criado
@@ -215,23 +216,119 @@ int cadastrar_assinantes(Usuario **raiz, Usuario *novo) {
   if (*raiz == NULL) {
     *raiz = novo;
     sucesso = 1; // inserção realizada com sucesso
-  }
 
-  // Se o CPF do novo for menor → vai para esquerda
-  if (strcmp(novo->CPF, (*raiz)->CPF) < 0) {
+    // Se o CPF do novo for menor → vai para esquerda
+  } else if (strcmp(novo->CPF, (*raiz)->CPF) < 0) {
     sucesso = cadastrar_assinantes(&((*raiz)->esq), novo);
-  }
 
-  // Se for maior → vai para direita
-  else if (strcmp(novo->CPF, (*raiz)->CPF) > 0) {
+    // Se for maior → vai para direit
+  } else if (strcmp(novo->CPF, (*raiz)->CPF) > 0) {
     sucesso = cadastrar_assinantes(&((*raiz)->dir), novo);
-  }
 
-  // Se for igual → já existe (não permite duplicidade)
-  else {
+    // Se for igual → já existe (não permite duplicidade)
+  } else {
     sucesso = 0;
   }
+
+  if (sucesso) {
+
+    (*raiz)->altura = 1 + maior(atualizar_altura_usuario((*raiz)->esq),
+                                atualizar_altura_usuario((*raiz)->dir));
+
+    balancear_usuario(raiz);
+  }
   return sucesso;
+}
+
+// funções que vai fazer o balanceamento da arvore avl
+
+int fator_balanceamento_usuario(Usuario *raiz) {
+
+  int fb = atualizar_altura_usuario(raiz->esq) - atualizar_altura_usuario(raiz->dir);
+
+  return fb;
+}
+
+void balancear_usuario(Usuario **raiz) {
+  int fb;
+  if (*raiz != NULL) {
+
+    fb = fator_balanceamento_usuario((*raiz));
+
+    if (fb == 2) {
+
+      int fb_esq = fator_balanceamento_usuario((*raiz)->esq);
+
+      if (fb_esq < 0) {
+
+        rotacao_esq_usuario(&((*raiz)->esq));
+      }
+      rotacao_dir_usuario(raiz);
+
+    } else if (fb == -2) {
+
+      int fb_dir = fator_balanceamento_usuario((*raiz)->dir);
+
+      if (fb_dir > 0) {
+        rotacao_dir_usuario(&((*raiz)->dir));
+      }
+      rotacao_esq_usuario(raiz);
+    }
+  }
+}
+int maior(int a, int b) {
+
+  int maior;
+  if (a > b) {
+    maior = a;
+
+  } else {
+    maior = b;
+  }
+
+  return maior;
+}
+int atualizar_altura_usuario(Usuario *raiz) {
+  int alt;
+
+  if (raiz == NULL) {
+    alt = -1;
+
+  } else {
+    alt = raiz->altura;
+  }
+
+  return alt;
+}
+
+void rotacao_dir_usuario(Usuario **raiz) {
+
+  Usuario *auxiliar = (*raiz)->esq;
+  (*raiz)->esq = auxiliar->dir;
+  auxiliar->dir = (*raiz);
+
+  (*raiz)->altura =
+      1 + maior(atualizar_altura_usuario((*raiz)->esq), atualizar_altura_usuario((*raiz)->dir));
+
+  auxiliar->altura = 1 + maior(atualizar_altura_usuario(auxiliar->esq),
+                               atualizar_altura_usuario(auxiliar->dir));
+
+  (*raiz) = auxiliar;
+}
+
+void rotacao_esq_usuario(Usuario **raiz) {
+
+  Usuario *auxiliar = (*raiz)->dir;
+  (*raiz)->dir = auxiliar->esq;
+  auxiliar->esq = (*raiz);
+
+  (*raiz)->altura =
+      1 + maior(atualizar_altura_usuario((*raiz)->esq), atualizar_altura_usuario((*raiz)->dir));
+
+  auxiliar->altura = 1 + maior(atualizar_altura_usuario(auxiliar->esq),
+                               atualizar_altura_usuario(auxiliar->dir));
+
+  (*raiz) = auxiliar;
 }
 // -----------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------
@@ -411,6 +508,14 @@ int cadastrar_forma(Forma_assinatura **lista, Lista_generos *raiz) {
 
   return sucesso;
 }
+
+
+
+
+
+
+
+
 // -----------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------
 // iii) Cadastrar Assinaturas:
@@ -633,8 +738,99 @@ int cadastra_assinatura(Assinatura **Raiz, Assinatura *nova) {
     }
   }
 
+  if (sucesso) {
+    (*Raiz)->altura =1 + maior(atualizar_altura_assinatura((*Raiz)->esq), atualizar_altura_assinatura((*Raiz)->dir));
+
+    balancear_assinatura(Raiz);
+  
+  }
+
   return sucesso;
 }
+
+
+
+
+// funções que vai fazer o balanceamento da arvore avl
+
+int fator_balanceamento_assinatura(Assinatura *raiz) {
+
+  int fb = atualizar_altura_assinatura(raiz->esq) - atualizar_altura_assinatura(raiz->dir);
+
+  return fb;
+}
+
+void balancear_assinatura(Assinatura **raiz) {
+  int fb;
+  if (*raiz != NULL) {
+
+    fb = fator_balanceamento_assinatura((*raiz));
+
+    if (fb == 2) {
+
+      int fb_esq = fator_balanceamento_assinatura((*raiz)->esq);
+
+      if (fb_esq < 0) {
+
+        rotacao_esq_assinatura(&((*raiz)->esq));
+      }
+      rotacao_dir_assinatura(raiz);
+
+    } else if (fb == -2) {
+
+      int fb_dir = fator_balanceamento_assinatura((*raiz)->dir);
+
+      if (fb_dir > 0) {
+        rotacao_dir_assinatura(&((*raiz)->dir));
+      }
+      rotacao_esq_assinatura(raiz);
+    }
+  }
+}
+
+int atualizar_altura_assinatura(Assinatura *raiz) {
+  int alt;
+
+  if (raiz == NULL) {
+    alt = -1;
+
+  } else {
+    alt = raiz->altura;
+  }
+
+  return alt;
+}
+
+void rotacao_dir_assinatura(Assinatura **raiz) {
+
+  Assinatura *auxiliar = (*raiz)->esq;
+  (*raiz)->esq = auxiliar->dir;
+  auxiliar->dir = (*raiz);
+
+  (*raiz)->altura =
+      1 + maior(atualizar_altura_assinatura((*raiz)->esq), atualizar_altura_assinatura((*raiz)->dir));
+
+  auxiliar->altura = 1 + maior(atualizar_altura_assinatura(auxiliar->esq),
+                               atualizar_altura_assinatura(auxiliar->dir));
+
+  (*raiz) = auxiliar;
+}
+
+void rotacao_esq_assinatura(Assinatura **raiz) {
+
+  Assinatura *auxiliar = (*raiz)->dir;
+  (*raiz)->dir = auxiliar->esq;
+  auxiliar->esq = (*raiz);
+
+  (*raiz)->altura =
+      1 + maior(atualizar_altura_assinatura((*raiz)->esq), atualizar_altura_assinatura((*raiz)->dir));
+
+  auxiliar->altura = 1 + maior(atualizar_altura_assinatura(auxiliar->esq),
+                               atualizar_altura_assinatura(auxiliar->dir));
+
+  (*raiz) = auxiliar;
+}
+// -----------------------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------------------
 // ------------------------------------------------------------
@@ -654,18 +850,14 @@ Lista_generos *iniciar_lista(Lista_generos *L) {
 }
 // função que vai devolver a quantidade de generos existente
 // ----------------------------------------------------------------------
-int verificar_quantidade_generos(Lista_generos *raiz){
+int verificar_quantidade_generos(Lista_generos *raiz) {
 
-  int quant =raiz->quant;
-
-
+  int quant = raiz->quant;
 
   return quant;
 }
 
-
 // ----------------------------------------------------------------------
-
 
 // ----------------------------------------------------------------------
 // Função que busca um gênero pelo código
@@ -954,10 +1146,101 @@ int Cadastrar_Livros(Livro **raiz, Livro *novo) {
     } else {
       sucesso = 0;
     }
+
+    if (sucesso) {
+
+        (*raiz)->altura=1+ maior(atualizar_altura_livro((*raiz)->esq), atualizar_altura_livro((*raiz)->dir));
+        balancear_livro(raiz);
+    
+    }
   }
 
   return sucesso;
 }
+
+
+
+
+// funções que vai fazer o balanceamento da arvore avl
+
+int fator_balanceamento_livro(Livro *raiz) {
+
+  int fb = atualizar_altura_livro(raiz->esq) - atualizar_altura_livro(raiz->dir);
+
+  return fb;
+}
+
+void balancear_livro(Livro **raiz) {
+  int fb;
+  if (*raiz != NULL) {
+
+    fb = fator_balanceamento_livro((*raiz));
+
+    if (fb == 2) {
+
+      int fb_esq = fator_balanceamento_livro((*raiz)->esq);
+
+      if (fb_esq < 0) {
+
+        rotacao_esq_livro(&((*raiz)->esq));
+      }
+      rotacao_dir_livro(raiz);
+
+    } else if (fb == -2) {
+
+      int fb_dir = fator_balanceamento_livro((*raiz)->dir);
+
+      if (fb_dir > 0) {
+        rotacao_dir_livro(&((*raiz)->dir));
+      }
+      rotacao_esq_livro(raiz);
+    }
+  }
+}
+
+int atualizar_altura_livro(Livro *raiz) {
+  int alt;
+
+  if (raiz == NULL) {
+    alt = -1;
+
+  } else {
+    alt = raiz->altura;
+  }
+
+  return alt;
+}
+
+void rotacao_dir_livro(Livro **raiz) {
+
+  Livro *auxiliar = (*raiz)->esq;
+  (*raiz)->esq = auxiliar->dir;
+  auxiliar->dir = (*raiz);
+
+  (*raiz)->altura =
+      1 + maior(atualizar_altura_livro((*raiz)->esq), atualizar_altura_livro((*raiz)->dir));
+
+  auxiliar->altura = 1 + maior(atualizar_altura_livro(auxiliar->esq),
+                               atualizar_altura_livro(auxiliar->dir));
+
+  (*raiz) = auxiliar;
+}
+
+void rotacao_esq_livro(Livro **raiz) {
+
+  Livro *auxiliar = (*raiz)->dir;
+  (*raiz)->dir = auxiliar->esq;
+  auxiliar->esq = (*raiz);
+
+  (*raiz)->altura =
+      1 + maior(atualizar_altura_livro((*raiz)->esq), atualizar_altura_livro((*raiz)->dir));
+
+  auxiliar->altura = 1 + maior(atualizar_altura_livro(auxiliar->esq),
+                               atualizar_altura_livro(auxiliar->dir));
+
+  (*raiz) = auxiliar;
+}
+// -----------------------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------
 // Função que cadastra o livro dentro de um gênero
@@ -1356,6 +1639,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       if (ehfolha((*raiz)) == 1) {
 
         aux = (*raiz);
+         free(aux->CPF);
         (*raiz) = NULL;
         free(aux);
 
@@ -1363,6 +1647,7 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
       } else if ((end_filho = so_um_filho((*raiz))) != NULL) {
 
         aux = (*raiz);
+         free(aux->CPF);
         (*raiz) = end_filho;
         free(aux);
 
@@ -1400,6 +1685,14 @@ int remover_auxiliar(Assinatura **raiz, char *cpf) {
 
   } else {
     remover = 0; // não encontrou
+  }
+  if (remover && (*raiz)!=NULL) {
+    (*raiz)->altura =1 + maior(atualizar_altura_assinatura((*raiz)->esq), atualizar_altura_assinatura((*raiz)->dir));
+
+    balancear_assinatura(raiz);
+  
+  
+  
   }
 
   return remover;
@@ -1525,6 +1818,9 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
       if (ehfolha_assinante((*raiz)) == 1) {
 
         aux = (*raiz);
+        free(aux->CPF);
+        free(aux->nome);
+        free(aux->endereco);
         (*raiz) = NULL; // remove o nó
         free(aux);      // libera memória
 
@@ -1533,6 +1829,9 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
 
         aux = (*raiz);
         (*raiz) = end_filho; // conecta o filho no lugar do nó
+        free(aux->CPF);
+        free(aux->nome);
+        free(aux->endereco);
         free(aux);
 
         // ---------------- CASO 3: Dois filhos ----------------
@@ -1569,6 +1868,12 @@ int remover_auxiliar_assinante(Usuario **raiz, char *cpf) {
 
   } else {
     remover = 0; // não encontrou
+  }
+  if (remover && (*raiz) != NULL) {
+    (*raiz)->altura = 1 + maior(atualizar_altura_usuario((*raiz)->esq),
+                                atualizar_altura_usuario((*raiz)->dir));
+
+    balancear_usuario(raiz);
   }
 
   return remover;
