@@ -186,7 +186,7 @@ void mostrar_generos_assinados(Assinatura *, Forma_assinatura *);
 // ------------------------------------------------------------
 // xii) Mostrar todos os livros de um determinado gênero
 void mostrar_livros_por_genero(Lista_generos *, int);
-void mostar_livros(Livro * );
+void mostrar_livros(Livro * );
 // ------------------------------------------------------------
 
 

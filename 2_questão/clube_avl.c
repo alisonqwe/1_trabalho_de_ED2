@@ -1413,6 +1413,7 @@ void mostrar_livros(Livro *l) {
 
   // Verifica se o nó atual existe
   if (l != NULL) {
+     mostrar_livros(l->esq);  
 
     // Exibe os dados do livro atual
     printf("\nDados do livro \n");
@@ -1423,6 +1424,8 @@ void mostrar_livros(Livro *l) {
     printf("Editora : %s\n", l->editora);               // Editora
     printf("Edição : %d\n", l->edicao);                 // Edição
     printf("Ano Publicação : %d\n", l->ano_publicacao); // Ano
+
+     mostrar_livros(l->dir); 
   }
 }
 
@@ -1500,7 +1503,7 @@ void mostrar_livros_por_genero(Lista_generos *L, int cod) {
     if (L->generos[i].cod_genero == cod) {
 
       // Chama a função correta (que reinicia o contador)
-      mostar_livros(L->generos[i].end_livro);
+      mostrar_livros(L->generos[i].end_livro);
 
       achou = 1;
     }
