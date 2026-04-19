@@ -1944,7 +1944,7 @@ Data *alocar_data(Data *date) {
 
 
 // função que vai testar a inserção na arvore avl e tirar a media de tempo de 30 inserções
-void teste_busca_questao3b() {
+void teste_busca_questao3b(int quantidade) {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
     printf("║             QUESTÃO 3b: TEMPO DE BUSCA                    ║\n");
@@ -1952,12 +1952,12 @@ void teste_busca_questao3b() {
     printf("╚════════════════════════════════════════════════════════════╝\n");
     printf("\n");
     
-    printf("Criando árvore com 5000 livros...\n");
+  
     fflush(stdout);
     
     Livro *Raiz_liv = NULL;
     
-    for(int i = 0; i < 5000; i++) {
+    for(int i = 0; i < quantidade; i++) {
         Livro *livro = criar_livro(
             2000 + i,
             "Livro Teste",
@@ -1969,9 +1969,7 @@ void teste_busca_questao3b() {
         Cadastrar_Livros(&Raiz_liv, livro);
     }
     
-    printf("✓ Árvore criada!\n");
-    printf("✓ Iniciando buscas...\n");
-    printf("\n");
+  
     
     int isbns_para_buscar[] = {2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900};
     
