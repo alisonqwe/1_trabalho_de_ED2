@@ -1,5 +1,4 @@
 #include "clube.h"
-#include "clube.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
