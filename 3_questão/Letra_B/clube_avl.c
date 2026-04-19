@@ -1947,8 +1947,8 @@ Data *alocar_data(Data *date) {
 void teste_busca_questao3b(int quantidade) {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
-    printf("║             QUESTÃO 3b: TEMPO DE BUSCA                    ║\n");
-    printf("║      (Buscando 10 livros em árvore com %d livros)       ║\n",quantidade);
+    printf("║             QUESTAO 3b: TEMPO DE BUSCA                    ║\n");
+    printf("║      (Buscando 10 livros em uma arvore com %d livros)       ║\n",quantidade);
     printf("╚════════════════════════════════════════════════════════════╝\n");
     printf("\n");
     
