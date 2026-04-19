@@ -1,5 +1,4 @@
 #include "clube.h"
-#include "clube.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -29,8 +28,8 @@ int main() {
 
   Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
 
-  srand(time(NULL));
-  testarInsercaoCenarios(40000);
+ testarInsercaoCenarios(40000);  srand(time(NULL));
+ 
  
   while (controla_while) {
     printf("========================================\n");
