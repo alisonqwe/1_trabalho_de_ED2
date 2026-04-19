@@ -1,0 +1,16 @@
+===== RESULTADOS (10000 elementos) =====
+Ordenado: 0.468749 segundos
+Aleatorio: 0.004895 segundos
+Desordenado: 0.327056 segundos
+----------------------------------------------------------------------------------------------------
+===== RESULTADOS (25000 elementos) =====
+Ordenado: 3.312911 segundos
+Aleatorio: 0.013410 segundos
+Desordenado: 2.628592 segundos
+
+-----------------------------------------------------------------------------------------------------
+
+===== RESULTADOS (50000 elementos) =====
+Ordenado: 19.124155 segundos
+Aleatorio: 0.031880 segundos
+Desordenado: 17.886159 segundos

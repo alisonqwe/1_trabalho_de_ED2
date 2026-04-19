@@ -1,0 +1,16 @@
+===== RESULTADOS AVL (10000 elementos) =====
+Ordenado: 0.005321 segundos
+Aleatorio: 0.006758 segundos
+Desordenado: 0.005285 segundos
+
+
+===== RESULTADOS AVL (25000 elementos) =====
+Ordenado: 0.013712 segundos
+Aleatorio: 0.019272 segundos
+Desordenado: 0.013717 segundos
+
+
+===== RESULTADOS AVL (50000 elementos) =====
+Ordenado: 0.028234 segundos
+Aleatorio: 0.045824 segundos
+Desordenado: 0.028331 segundos
