@@ -30,7 +30,6 @@ int main() {
   Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
 
 
- 
   while (controla_while) {
     printf("========================================\n");
     printf(" CADASTRO\n");
