@@ -1946,7 +1946,7 @@ Data *alocar_data(Data *date) {
 
 
 
-
+// função que vai inserir determinada quantidade de livros e vai marca o tempo dessas inserções 
 void teste_insercao_questao3a() {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
@@ -1999,7 +1999,7 @@ void teste_insercao_questao3a() {
 // ============================================================
 // QUESTÃO 3b: TESTE DE BUSCA
 // ============================================================
- 
+//  função que vai buscar 10 livro e marcar o tempo que vai demorar o tempo de busca
 void teste_busca_questao3b() {
     printf("\n");
     printf("╔════════════════════════════════════════════════════════════╗\n");
@@ -2093,7 +2093,7 @@ void teste_busca_questao3b() {
 // ============================================================
 // QUESTÃO 3: EXECUTAR AMBOS OS TESTES
 // ============================================================
- 
+//  função que chamar as função e inserir e de buscar 
 void executar_testes_questao3() {
     printf("\n");
     printf("════════════════════════════════════════════════════════════\n");
