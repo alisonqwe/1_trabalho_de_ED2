@@ -68,78 +68,7 @@ struct lista_generos {
   int quant;
 };
 
-void testarInsercaoAVL(int N) {
 
-    double tempoOrdenado = 0;
-    double tempoAleatorio = 0;
-    double tempoDesordenado = 0;
-
-    for(int j = 0; j < 30; j++) {
-
-        // ================= ORDENADO =================
-        Usuario *raiz = NULL;
-
-        clock_t inicio = clock();
-
-        for(int i = 0; i < N; i++) {
-            char cpf[12];
-            sprintf(cpf, "%011d", i);
-
-            Data d = {1,1,2000};
-            Usuario *novo = criar_usuario("Teste", cpf, "End", &d);
-
-            cadastrar_assinantes(&raiz, novo);
-        }
-
-        clock_t fim = clock();
-        tempoOrdenado += (double)(fim - inicio) / CLOCKS_PER_SEC;
-
-
-        // ================= ALEATORIO =================
-        raiz = NULL;
-
-        inicio = clock();
-
-        for(int i = 0; i < N; i++) {
-            char cpf[12];
-
-            int num = rand() % 500000000;
-            sprintf(cpf, "%011d", num);
-
-            Data d = {1,1,2000};
-            Usuario *novo = criar_usuario("Teste", cpf, "End", &d);
-
-            cadastrar_assinantes(&raiz, novo);
-        }
-
-        fim = clock();
-        tempoAleatorio += (double)(fim - inicio) / CLOCKS_PER_SEC;
-
-
-        // ================= DESORDENADO (DECRESCENTE) =================
-        raiz = NULL;
-
-        inicio = clock();
-
-        for(int i = N; i > 0; i--) {
-            char cpf[12];
-            sprintf(cpf, "%011d", i);
-
-            Data d = {1,1,2000};
-            Usuario *novo = criar_usuario("Teste", cpf, "End", &d);
-
-            cadastrar_assinantes(&raiz, novo);
-        }
-
-        fim = clock();
-        tempoDesordenado += (double)(fim - inicio) / CLOCKS_PER_SEC;
-    }
-
-    printf("\n===== RESULTADOS AVL (%d elementos) =====\n", N);
-    printf("Ordenado: %.6f segundos\n", tempoOrdenado / 30);
-    printf("Aleatorio: %.6f segundos\n", tempoAleatorio / 30);
-    printf("Desordenado: %.6f segundos\n", tempoDesordenado / 30);
-}
 // -----------------------------------------------------------------------------------------
 // i) Cadastrar Assinantes:
 

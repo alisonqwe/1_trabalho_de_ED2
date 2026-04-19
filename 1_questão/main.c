@@ -29,8 +29,6 @@ int main() {
 
   Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
 
-  srand(time(NULL));
-  testarInsercaoCenarios(40000);
  
   while (controla_while) {
     printf("========================================\n");

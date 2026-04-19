@@ -27,9 +27,6 @@ int main() {
   float valor;
   int menu, isbn, ano, edicao, cod, cod_genero, controla_while = 1;
 
-  Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
-  srand(time(NULL));
-  testarInsercaoAVL(40000);
  
   while (controla_while) {
     printf("========================================\n");
