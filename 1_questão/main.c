@@ -53,6 +53,8 @@ int main() {
     printf("  14 - Remover Assinatura (se vencida)\n");
     printf("  15 - Remover Assinante (sem assinatura ativa)\n");
     printf("----------------------------------------\n");
+    printf(" 16 - TESTES DE PERFORMANCE (QUESTÃO 3) ---\n");
+    printf("----------------------------------------\n");
     printf("  0  - Sair\n");
     printf("========================================\n");
     printf("Opcao: ");
@@ -264,6 +266,11 @@ int main() {
         printf("\nERRO: Assinante nao encontrado ou ainda possui assinatura "
                "ativa.\n");
       break;
+
+    case 16:
+      printf("\n--- TESTES DE PERFORMANCE (QUESTÃO 3) ---\n");
+      executar_testes_questao3();
+     break;
 
     case 0:
       printf("\nSaindo...\n");
