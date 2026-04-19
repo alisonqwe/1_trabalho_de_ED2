@@ -29,7 +29,7 @@ int main() {
 
   Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
 // esse 5000 vai ser a quantidade de elementos que vai ter na arvore aonde var ser buscado
-  teste_busca_questao3b(5000);
+  teste_busca_questao3b(25000);
  
   while (controla_while) {
     printf("========================================\n");
