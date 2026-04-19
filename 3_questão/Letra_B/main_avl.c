@@ -26,6 +26,8 @@ int main() {
 
   float valor;
   int menu, isbn, ano, edicao, cod, cod_genero, controla_while = 1;
+  // esse 5000 vai ser a quantidade de elementos que vai ter na arvore aonde var ser buscado
+  teste_busca_questao3b(5000);
 
  
   while (controla_while) {

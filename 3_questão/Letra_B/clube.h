@@ -192,4 +192,6 @@ int remover_assinante(Usuario **,Assinatura *, char *);
 
 
 // ------------------------------------------------------------
+
+void teste_busca_questao3b(int);
 #endif
