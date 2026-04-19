@@ -192,4 +192,5 @@ int remover_assinante(Usuario **,Assinatura *, char *);
 
 
 // ------------------------------------------------------------
+void testarInsercaoCenarios(int );
 #endif

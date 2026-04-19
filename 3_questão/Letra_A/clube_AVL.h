@@ -231,4 +231,7 @@ int remover_assinante(Usuario **,Assinatura *, char *);
 
 
 // ------------------------------------------------------------
+
+
+void testarInsercaoAVL(int);
 #endif
