@@ -119,3 +119,9 @@ Ordenado: 0.021220 segundos
 Aleatorio: 0.023090 segundos
 Desordenado: 0.020520 segundos
 ========================================
+
+Resultado Final:
+
+Ordenado:    0.021015 s
+Aleatorio:   0.022827 s
+Desordenado: 0.020337 s
