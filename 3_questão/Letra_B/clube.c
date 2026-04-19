@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <math.h>
 struct data {
 
   int dia;
@@ -1618,3 +1619,94 @@ Data *alocar_data(Data *date) {
 }
 
 // ------------------------------------------------------------
+
+// função que vai testar a inserção na arvore avl e tirar a media de tempo de 30 inserções
+void teste_busca_questao3b() {
+    printf("\n");
+    printf("╔════════════════════════════════════════════════════════════╗\n");
+    printf("║             QUESTÃO 3b: TEMPO DE BUSCA                    ║\n");
+    printf("║      (Buscando 10 livros em árvore com 5000 livros)       ║\n");
+    printf("╚════════════════════════════════════════════════════════════╝\n");
+    printf("\n");
+    
+    printf("Criando árvore com 5000 livros...\n");
+    fflush(stdout);
+    
+    Livro *Raiz_liv = NULL;
+    
+    for(int i = 0; i < 5000; i++) {
+        Livro *livro = criar_livro(
+            2000 + i,
+            "Livro Teste",
+            "Autor Teste",
+            "Editora Teste",
+            1,
+            2024 - (i % 10)
+        );
+        Cadastrar_Livros(&Raiz_liv, livro);
+    }
+    
+    printf("✓ Árvore criada!\n");
+    printf("✓ Iniciando buscas...\n");
+    printf("\n");
+    
+    int isbns_para_buscar[] = {2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900};
+    
+    const int NUM_REPETICOES = 30;
+    double tempos[NUM_REPETICOES];
+    double soma_tempos = 0.0;
+    double tempo_minimo = 999999.0;
+    double tempo_maximo = 0.0;
+    
+    printf("┌────────────┬──────────────────┬──────────────────┐\n");
+    printf("│ Repetição  │   Tempo (seg)    │   Tempo (µs)     │\n");
+    printf("├────────────┼──────────────────┼──────────────────┤\n");
+    
+    for(int rep = 0; rep < NUM_REPETICOES; rep++) {
+        
+        clock_t tempo_inicio = clock();
+        
+        for(int i = 0; i < 10; i++) {
+            buscar_livros(Raiz_liv, isbns_para_buscar[i]);
+        }
+        
+        clock_t tempo_fim = clock();
+        
+        double tempo_segundos = (double)(tempo_fim - tempo_inicio) / CLOCKS_PER_SEC;
+        double tempo_microssegundos = tempo_segundos * 1000000;
+        
+        tempos[rep] = tempo_segundos;
+        soma_tempos += tempo_segundos;
+        
+        if(tempo_segundos < tempo_minimo) tempo_minimo = tempo_segundos;
+        if(tempo_segundos > tempo_maximo) tempo_maximo = tempo_segundos;
+        
+        printf("│ %10d │ %16.6f │ %16.1f │\n", 
+               rep + 1, tempo_segundos, tempo_microssegundos);
+    }
+    
+    printf("├────────────┼──────────────────┼──────────────────┤\n");
+    
+    double media = soma_tempos / NUM_REPETICOES;
+    double media_us = media * 1000000;
+    
+    printf("│   MÉDIA    │ %16.6f │ %16.1f │\n", media, media_us);
+    
+    printf("├────────────┼──────────────────┼──────────────────┤\n");
+    printf("│ MÍNIMO     │ %16.6f │ %16.1f │\n", 
+           tempo_minimo, tempo_minimo * 1000000);
+    printf("│ MÁXIMO     │ %16.6f │ %16.1f │\n", 
+           tempo_maximo, tempo_maximo * 1000000);
+    printf("└────────────┴──────────────────┴──────────────────┘\n");
+    printf("\n");
+    
+    double soma_desvios = 0.0;
+    for(int i = 0; i < NUM_REPETICOES; i++) {
+        double desvio = tempos[i] - media;
+        soma_desvios += desvio * desvio;
+    }
+    double desvio_padrao = sqrt(soma_desvios / NUM_REPETICOES);
+    
+    printf("Desvio Padrão: %.6f segundos\n", desvio_padrao);
+    printf("Desvio Padrão: %.1f microssegundos\n\n", desvio_padrao * 1000000);
+}

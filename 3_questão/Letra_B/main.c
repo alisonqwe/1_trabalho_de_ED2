@@ -29,7 +29,7 @@ int main() {
 
   Lista_estatica_generos = iniciar_lista(Lista_estatica_generos);
 
-
+  teste_busca_questao3b();
  
   while (controla_while) {
     printf("========================================\n");
