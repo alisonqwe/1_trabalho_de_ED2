@@ -43,13 +43,49 @@ struct dicipina {
 };
 
 
-void rotacionar_esq(Aluno **);
+void rotacionar_esq(Aluno **r){
+    Aluno *auxi =(*r)->dir;
+    (*r)->dir = auxi->esq;
+    auxi->esq = (*r);
+    auxi->cor=(*r)->cor;
+    (*r)->cor = 1;
+    (*r) = auxi;
+    
+}
 
-void rotacionar_dir(Aluno **);
+void rotacionar_dir(Aluno **r){
+     Aluno *auxi =(*r)->esq;
+    (*r)->esq = auxi->dir;
+    auxi->dir = (*r);
+    auxi->cor=(*r)->cor;
+    (*r)->cor = 1;
+    (*r) = auxi;
+}
 
-void troca_cor(Aluno **);
+void troca_cor(Aluno **r) {
+    if (*r != NULL) {
+        (*r)->cor = !cor(*r);
 
-int cor(Aluno *);
+        if ((*r)->esq != NULL) {
+            (*r)->esq->cor = !cor((*r)->esq);
+        }
+
+        if ((*r)->dir != NULL) {
+            (*r)->dir->cor = !cor((*r)->dir);
+        }
+    }
+}
+
+int cor(Aluno *r){
+    int cor; 
+    if (r == NULL) {
+        cor = 0;
+    
+    }else {
+        cor = r->cor;
+    }
+    return cor;
+}
 
 
 int buscar_aluno(Aluno *r, int mat) {
