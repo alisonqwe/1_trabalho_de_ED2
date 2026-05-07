@@ -1,6 +1,7 @@
 #include "arvore.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 
@@ -86,7 +87,7 @@ void rotacionar_esq_aluno(Aluno **r){
     
 }
 
-void rotacionar_diraluno(Aluno **r){
+void rotacionar_dir_aluno(Aluno **r){
      Aluno *auxi =(*r)->esq;
     (*r)->esq = auxi->dir;
     auxi->dir = (*r);
@@ -142,9 +143,10 @@ int buscar_aluno(Aluno *r, int mat) {
 }
 Aluno *ler_dados_aluno(Aluno *r, Curso *raiz) {
 
-  Aluno *novo;
-  novo = NULL;
-  if (raiz == NULL) {
+  Aluno *novo =(Aluno *)malloc(sizeof(Aluno));
+  
+  if (novo != NULL) {
+    if (raiz == NULL) {
 
     printf("Impossivel cadastra aluno, pois não tem curso ainda \n");
 
@@ -189,6 +191,9 @@ Aluno *ler_dados_aluno(Aluno *r, Curso *raiz) {
     novo->esq = NULL;
     novo->dir = NULL;
   }
+  
+  }
+  
 
   return novo;
 }
