@@ -1,15 +1,54 @@
 #include "arvore.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-struct aluno {
+
+#define MAX_NOME 100
+
+
+struct infaluno{
   int matricula;
-  char *nome;
+  char nome [MAX_NOME];
   int cod_curso;
   int ano_ingresso;
   int semestre_ingresso;
+
+
+};
+
+struct infcurso{
+
+   int cod_curso;
+  char nome_curso[MAX_NOME];
+  int quant_blocos;
+  int num_semanas;
+  Disciplina *endereço_disciplina;
+
+
+
+};
+struct infdicipina{
+
+  int cod_disciplinas;
+  char nome_disciplina[MAX_NOME];
+  int bloco;
+  int carga_horaria;
+
+
+ 
+
+
+
+
+};
+
+
+
+
+struct aluno {
+
+  InfAluno info;
   Aluno *esq;
   Aluno *dir;
   int cor;
@@ -17,11 +56,8 @@ struct aluno {
   //   1 = vermelho
 };
 struct curso {
-  int cod_curso;
-  char *nome_curso;
-  int quant_blocos;
-  int num_semanas;
-  Disciplina *endereço_disciplina;
+
+  INfCurso info;
   Curso *esq;
   Curso *dir;
   int cor;
@@ -31,10 +67,7 @@ struct curso {
 
 struct dicipina {
 
-  int cod_disciplinas;
-  char *nome_disciplina;
-  int bloco;
-  int carga_horaria;
+  INfDisciplina info;
   Disciplina *esq;
   Disciplina *dir;
   int cor;
@@ -43,7 +76,7 @@ struct dicipina {
 };
 
 
-void rotacionar_esq(Aluno **r){
+void rotacionar_esq_aluno(Aluno **r){
     Aluno *auxi =(*r)->dir;
     (*r)->dir = auxi->esq;
     auxi->esq = (*r);
@@ -53,7 +86,7 @@ void rotacionar_esq(Aluno **r){
     
 }
 
-void rotacionar_dir(Aluno **r){
+void rotacionar_diraluno(Aluno **r){
      Aluno *auxi =(*r)->esq;
     (*r)->esq = auxi->dir;
     auxi->dir = (*r);
@@ -62,21 +95,21 @@ void rotacionar_dir(Aluno **r){
     (*r) = auxi;
 }
 
-void troca_cor(Aluno **r) {
+void troca_cor_aluno(Aluno **r) {
     if (*r != NULL) {
-        (*r)->cor = !cor(*r);
+        (*r)->cor = !cor_aluno(*r);
 
         if ((*r)->esq != NULL) {
-            (*r)->esq->cor = !cor((*r)->esq);
+            (*r)->esq->cor = !cor_aluno((*r)->esq);
         }
 
         if ((*r)->dir != NULL) {
-            (*r)->dir->cor = !cor((*r)->dir);
+            (*r)->dir->cor = !cor_aluno((*r)->dir);
         }
     }
 }
 
-int cor(Aluno *r){
+int cor_aluno(Aluno *r){
     int cor; 
     if (r == NULL) {
         cor = 0;
@@ -92,11 +125,11 @@ int buscar_aluno(Aluno *r, int mat) {
   int achou;
 
   if (r != NULL) {
-    if (r->matricula == mat) {
+    if (r->info.matricula == mat) {
 
       achou = 1;
 
-    } else if (mat < r->matricula) {
+    } else if (mat < r->info.matricula) {
 
       achou = buscar_aluno(r->esq, mat);
     } else {
@@ -124,7 +157,7 @@ Aluno *ler_dados_aluno(Aluno *r, Curso *raiz) {
       printf("a matricula do aluno ja existe, tente novamente :");
       scanf("%d", &mat);
     }
-    char nome[100];
+    char nome[MAX_NOME];
     printf("Digite o nome do aluno :");
     scanf("%99[^\n]", nome);
     getchar(); // limpa o buffer
@@ -147,11 +180,11 @@ Aluno *ler_dados_aluno(Aluno *r, Curso *raiz) {
     printf("Digite o semestre ingresante: ");
     scanf("%d", &semestre);
 
-    novo->matricula = mat;
-    novo->nome = (char *)malloc(sizeof(strlen(nome) + 1));
-    novo->cod_curso = cod;
-    novo->ano_ingresso = ano;
-    novo->semestre_ingresso = semestre;
+    novo->info.matricula = mat;
+    strcpy(novo->info.nome, nome);
+    novo->info.cod_curso = cod;
+    novo->info.ano_ingresso = ano;
+    novo->info.semestre_ingresso = semestre;
     novo->cor = 1;
     novo->esq = NULL;
     novo->dir = NULL;
@@ -168,7 +201,7 @@ int inserir_no(Aluno **r, Aluno *novo) {
     (*r) = novo;
     sucesso = 1;
   } else {
-    if (novo->matricula < (*r)->matricula) {
+    if (novo->info.matricula < (*r)->info.matricula) {
 
        sucesso = inserir_aluno(&((*r)->esq), novo);
     }else {
@@ -176,17 +209,17 @@ int inserir_no(Aluno **r, Aluno *novo) {
     }
   }
 
-  if (cor((*r)->esq)== 0 && cor((*r)->dir)== 1 ) {
+  if (cor_aluno((*r)->esq)== 0 && cor_aluno((*r)->dir)== 1 ) {
 
-    rotacionar_esq(r);
+    rotacionar_esq_aluno(r);
   
   }
-  if (cor((*r)->esq)== 1 && cor((*r)->esq->esq)== 1) {
-    rotacionar_dir(r);
+  if (cor_aluno((*r)->esq)== 1 && cor_aluno((*r)->esq->esq)== 1) {
+    rotacionar_dir_aluno(r);
   
   }
-  if (cor((*r)->esq)== 1 && cor((*r)->dir)== 1) {
-    troca_cor(r);
+  if (cor_aluno((*r)->esq)== 1 && cor_aluno((*r)->dir)== 1) {
+    troca_cor_aluno(r);
   
   }
  return  sucesso;
@@ -202,15 +235,36 @@ int inserir_aluno(Aluno **r,  Aluno* novo){
     }
     return sucesso;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int buscar_curso(Curso *r, int cod) {
   int achou;
 
   if (r != NULL) {
-    if (r->cod_curso == cod) {
+    if (r->info.cod_curso == cod) {
 
       achou = 1;
 
-    } else if (cod < r->cod_curso) {
+    } else if (cod < r->info.cod_curso) {
 
       achou = buscar_curso(r->esq, cod);
     } else {

@@ -1,6 +1,10 @@
 #ifndef ARVORE
 #define ARVORE
 
+typedef struct infaluno InfAluno ;
+typedef struct infcurso INfCurso ;
+typedef struct infdicipina INfDisciplina ;
+
 typedef struct aluno Aluno ;
 typedef struct curso Curso ;
 typedef struct dicipina Disciplina ;
@@ -12,13 +16,13 @@ Aluno * ler_dados_aluno(Aluno *, Curso *);
 
 int buscar_aluno(Aluno *, int );
 
-void rotacionar_esq(Aluno **);
+void rotacionar_esq_aluno(Aluno **);
 
-void rotacionar_dir(Aluno **);
+void rotacionar_dir_aluno(Aluno **);
 
-void troca_cor(Aluno **);
+void troca_cor_aluno(Aluno **);
 
-int cor(Aluno *);
+int cor_aluno(Aluno *);
  
 
 
