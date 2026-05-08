@@ -8,6 +8,15 @@
 #define MAX_NOME 100
 
 
+
+union dado{
+
+
+
+
+
+} ;
+
 struct infaluno{
   int matricula;
   char nome [MAX_NOME];
@@ -35,11 +44,6 @@ struct infdicipina{
   char nome_disciplina[MAX_NOME];
   int bloco;
   int carga_horaria;
-
-
- 
-
-
 
 
 };
@@ -76,7 +80,7 @@ struct dicipina {
   //   1 = vermelho
 };
 
-
+// --------------------------------------------------------------------------------------
 void rotacionar_esq_aluno(Aluno **r){
     Aluno *auxi =(*r)->dir;
     (*r)->dir = auxi->esq;
@@ -243,21 +247,7 @@ int inserir_aluno(Aluno **r,  Aluno* novo){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// --------------------------------------------------------------------------------------
 
 
 

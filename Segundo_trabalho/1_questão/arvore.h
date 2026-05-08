@@ -4,6 +4,7 @@
 typedef struct infaluno InfAluno ;
 typedef struct infcurso INfCurso ;
 typedef struct infdicipina INfDisciplina ;
+typedef union dado Dado ;
 
 typedef struct aluno Aluno ;
 typedef struct curso Curso ;
