@@ -1,29 +1,30 @@
 #ifndef ARVORE
 #define ARVORE
 
+
+
 typedef struct infaluno InfAluno ;
-typedef struct infcurso INfCurso ;
-typedef struct infdicipina INfDisciplina ;
+typedef struct infcurso InfCurso ;
+typedef struct infdicipina InfDisciplina ;
 typedef union dado Dado ;
-
-typedef struct aluno Aluno ;
-typedef struct curso Curso ;
-typedef struct dicipina Disciplina ;
+typedef struct nobase Nobase;
 
 
-int inserir_no(Aluno **,  Aluno*);
-int inserir_aluno(Aluno **,  Aluno*);
-Aluno * ler_dados_aluno(Aluno *, Curso *);
 
-int buscar_aluno(Aluno *, int );
 
-void rotacionar_esq_aluno(Aluno **);
+int inserir_no(Nobase **,  Nobase* );
+int inserir(Nobase **,  Nobase*);
+Nobase * ler_dados_aluno(Nobase *, Nobase *);
 
-void rotacionar_dir_aluno(Aluno **);
+int buscar_aluno(Nobase *, int );
 
-void troca_cor_aluno(Aluno **);
+void rotacionar_esq(Nobase **);
 
-int cor_aluno(Aluno *);
+void rotacionar_dir(Nobase **);
+
+void troca_cor(Nobase **);
+
+int cor(Nobase *);
  
 
 
@@ -31,7 +32,7 @@ int cor_aluno(Aluno *);
 
 
 
-int buscar_curso(Curso *, int );
+int buscar_curso(Nobase *, int );
 
 
 
