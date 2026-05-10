@@ -5,6 +5,8 @@
 
 #define MAX_NOME 100
 
+
+
 struct infaluno {
   int matricula;
   char nome[MAX_NOME];
