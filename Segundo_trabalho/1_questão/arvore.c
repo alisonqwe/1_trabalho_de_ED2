@@ -63,40 +63,23 @@ struct nobase {
 // --------------------------------------------------------------------------------------
 // funções base para todas as arvores
 
+int remover_no(Nobase **no, int chave) {
+  int sucesso = 0;
 
-int remover_no(Nobase** no, int chave){
-  int sucesso =0;
-
-  if ((*no)!= NULL) {
+  if ((*no) != NULL) {
 
     Nobase *achou = busca((*no), chave);
 
     if (achou != NULL) {
 
-      if ( (delvolver_chave(achou)) < chave ) {
+      if ((delvolver_chave(achou)) < chave) {
 
-        if (cor(achou->esq) == Preto && cor(achou->esq->esq)== Preto) {
-
-
-        
+        if (cor(achou->esq) == Preto && cor(achou->esq->esq) == Preto) {
         }
-
-
-
-      
       }
-    
     }
-  
   }
-
-
-
 }
-
-
-
-
 
 int delvolver_chave(Nobase *no) {
   int chave;
@@ -665,39 +648,28 @@ void imprimir_disciplinas_curso_carga_horaria(Nobase *cursos, int cod_curso,
   }
 }
 
-
 // ----------------------------------------------------------------------------------
 //(11)Excluir uma disciplina dado o código
-// da disciplina e o código do curso; 
+// da disciplina e o código do curso;
 
-void remover_no(Nobase** no, int chave){
+void remover_no(Nobase **no, int chave) {
 
-  if ((*no)!= NULL) {
+  if ((*no) != NULL) {
 
     Nobase *achou = busca((*no), chave);
 
     if () {
-    
     }
-  
   }
-
-
-
 }
-void remover_disciplina_curso(Nobase ** cursos, int cod_curso, int cod_disciplina){
+void remover_disciplina_curso(Nobase **cursos, int cod_curso,
+                              int cod_disciplina) {
 
-
-  if ((*cursos)!= NULL) {
+  if ((*cursos) != NULL) {
 
     Nobase *curso_achou = busca((*cursos), cod_curso);
 
     if (curso_achou != NULL) {
-
-
-
-    
     }
-  
   }
 }
