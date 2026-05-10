@@ -5,8 +5,6 @@
 
 #define MAX_NOME 100
 
-
-
 struct infaluno {
   int matricula;
   char nome[MAX_NOME];
@@ -188,7 +186,7 @@ Nobase *ler_dados_aluno(Nobase *aluno, Nobase *curso) {
       printf("Digite o codigo do seu curso:");
       scanf("%d", &cod);
 
-      while (!(busca(curso, cod))) {
+      while ((busca(curso, cod)) == NULL) {
         printf("Curso não encontrado, Digite o codigo do seu curso novamente:");
         scanf("%d", &cod);
       }
@@ -196,6 +194,10 @@ Nobase *ler_dados_aluno(Nobase *aluno, Nobase *curso) {
       int ano;
       printf("Digite o ano ingresante: ");
       scanf("%d", &ano);
+      while (ano > 2026) {
+        printf(" Ano invalido, Digite o ano ingresante novamente: ");
+        scanf("%d", &ano);
+      }
 
       int semestre;
       printf("Digite o semestre ingresante: ");
@@ -393,4 +395,96 @@ void imprimir_matricula_nome_alunos(Nobase *alunos, int cod_curso) {
 
     imprimir_matricula_nome_alunos(alunos->dir, cod_curso);
   }
+}
+
+// ------------------------------------------------------------------------------------
+
+// (2) Imprimir matricula e nome dos alunos de um determinado curso que entraram
+// em um determinado ano, no qual o usuário informe o código do curso e o ano de
+// ingresso;
+void imprimir_matricula_nome_alunos_curso_ano(Nobase *alunos, int cod_curso,
+                                              int ano_ingresso) {
+
+  if (alunos != NULL) {
+
+    imprimir_matricula_nome_alunos(alunos->esq, cod_curso);
+    if ((alunos->dado.info_aluno.cod_curso == cod_curso) &&
+        (alunos->dado.info_aluno.ano_ingresso == ano_ingresso)) {
+      printf("Matriculo : %d \n", alunos->dado.info_aluno.matricula);
+      printf("Nome : %s \n", alunos->dado.info_aluno.nome);
+    }
+
+    imprimir_matricula_nome_alunos(alunos->dir, cod_curso);
+  }
+}
+
+// ------------------------------------------------------------------------------------
+// (3) Mostrar quantos alunos tem um determinado curso.
+
+void cont_alunos(Nobase *alunos, int cod_curso, int *quant) {
+
+  if (alunos != NULL) {
+
+    cont_alunos(alunos->esq, cod_curso, quant);
+    if (alunos->dado.info_aluno.cod_curso == cod_curso) {
+      printf("Matriculo : %d \n", alunos->dado.info_aluno.matricula);
+      printf("Nome : %s \n", alunos->dado.info_aluno.nome);
+      *quant += 1;
+    }
+    cont_alunos(alunos->dir, cod_curso, quant);
+  }
+}
+
+void quante_alunos_curso(Nobase *alunos, int cod_curso) {
+
+  int quant_alunos = 0;
+
+  if (alunos != NULL) {
+    cont_alunos(alunos, cod_curso, &quant_alunos);
+
+    printf("O curso com o codigo : %d, possui %d Aluno \n", cod_curso,
+           quant_alunos);
+  }
+}
+
+// ------------------------------------------------------------------------------------
+// (4) Imprimir a árvore de cursos em ordem crescente pelo código do curso;
+void imprimir_disciplinas_cresente(Nobase * disciplinas){
+
+   if (disciplinas!= NULL) {
+
+    imprimir_disciplinas_cresente(disciplinas->esq);
+    printf("Codigo da disciplina : %d",disciplinas->dado.info_disciplina.cod_disciplinas);
+    printf("Nome da disciplina : %s",disciplinas->dado.info_disciplina.nome_disciplina);
+    printf("Bloco da disciplina: %d",disciplinas->dado.info_disciplina.bloco);
+    printf("Carga horaria da disciplina : %d",disciplinas->dado.info_disciplina.carga_horaria);
+    imprimir_disciplinas_cresente(disciplinas->dir);
+   
+  
+  }
+}
+void imprimir_cursos_cresente(Nobase * cursos){
+
+  if (cursos!= NULL) {
+
+    imprimir_cursos_cresente(cursos->esq);
+    printf("Codigo do curso : %d",cursos->dado.info_curso.cod_curso);
+    printf("Nome do curso : %s",cursos->dado.info_curso.nome_curso);
+    printf("Quantidade de blocos do curso : %d",cursos->dado.info_curso.quant_blocos);
+    printf("Numero de semanas do curso : %d",cursos->dado.info_curso.num_semanas);
+
+    if (cursos->dado.info_curso.endereço_disciplina != NULL) {
+
+      printf("Disciplinas do curso : \n");
+      imprimir_disciplinas_cresente(cursos->dado.info_curso.endereço_disciplina);
+
+    
+    }
+    imprimir_cursos_cresente(cursos->dir);
+  
+  }
+
+
+
+
 }
