@@ -7,7 +7,25 @@ typedef struct infdicipina InfDisciplina;
 typedef union dado Dado;
 typedef struct nobase Nobase;
 
-
+// oque falta : 
+// (1) Imprimir matricula e nome dos alunos de um determinado curso, no qual o usuário informe o código
+// do curso;
+// (2) Imprimir matricula e nome dos alunos de um determinado curso que entraram em um determinado
+// ano, no qual o usuário informe o código do curso e o ano de ingresso;
+// (3) Mostrar quantos alunos tem um determinado curso.
+// (4) Imprimir a árvore de cursos em ordem crescente pelo código do curso;
+// (5) Imprimir os dados de um curso dado o código do mesmo;
+// (6) Imprimir todos os cursos com a mesma quantidade de blocos, onde o usuário informe a quantidade
+// de blocos;
+// (7) Imprimir a árvore de disciplinas em ordem crescente pelo código das disciplinas dado o código do
+// curso;
+// (8) Imprimir os dados de uma disciplina dado o código dela e do curso ao qual ela pertence;
+// (9) Imprimir as disciplinas de um determinado bloco de um curso, dado o bloco e o código do curso;
+// (10)Imprimir todas as disciplinas de um determinado curso com a mesma carga horária, onde o código
+// do curso e a carga horária devem ser informadas pelo usuário;
+// (11)Excluir uma disciplina dado o código da disciplina e o código do curso;
+// (12)Excluir um curso dado o código do mesmo, desde que não tenha nenhuma disciplina cadastrada
+// para aquele curso. 
 
 // --------------------------------------------------------------------------------------
 // funções base para todas as arvores 
@@ -22,11 +40,13 @@ void troca_cor(Nobase **);
 
 int cor(Nobase *);
 
+int delvolver_chave(Nobase * );
+Nobase * busca(Nobase *, int );
+
 // ------------------------------------------------------------------------------------
 // funções de aluno 
 
 Nobase *ler_dados_aluno(Nobase *, Nobase *);
-int buscar_aluno(Nobase *, int);
 // int remover_aluno(Nobase **, int);
 // void imprimir_aluno(Nobase*);
 
@@ -35,7 +55,7 @@ int buscar_aluno(Nobase *, int);
 // funções de curso 
 
 Nobase *ler_dados_curso(Nobase *);
-int buscar_curso(Nobase *, int);
+
 // int remover_curso(Nobase **, int);
 // void imprimir_curso(Nobase*);
 
@@ -43,10 +63,19 @@ int buscar_curso(Nobase *, int);
 // ------------------------------------------------------------------------------------
 // funções de disciplina
 
- int ler_dados_disciplinas(Nobase *, Nobase **);
-int buscar_disciplina(Nobase *, int);
+ int ler_dados_disciplinas( Nobase *);
+
 // int remover_disciplina(Nobase **, int);
 // void imprimir_disciplina(Nobase*);
+
+
+
+// ------------------------------------------------------------------------------------
+// funções de imprimir 
+// (1) Imprimir matricula e nome dos alunos de um determinado curso, no qual o usuário informe o código
+// do curso;
+
+void imprimir_matricula_nome_alunos(Nobase*, int);
 
 
 #endif

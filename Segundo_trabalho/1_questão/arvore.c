@@ -1,10 +1,7 @@
 #include "arvore.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <threads.h>
-#include <time.h>
 
 #define MAX_NOME 100
 
@@ -63,37 +60,41 @@ struct nobase {
   Nobase *dir;
 };
 
-// struct aluno {
-
-//   InfAluno info;
-//   Aluno *esq;
-//   Aluno *dir;
-//   int cor;
-//   //   0 =preto
-//   //   1 = vermelho
-// };
-// struct curso {
-
-//   INfCurso info;
-//   Curso *esq;
-//   Curso *dir;
-//   int cor;
-//   //   0 =preto
-//   //   1 = vermelho
-// };
-
-// struct dicipina {
-
-//   INfDisciplina info;
-//   Disciplina *esq;
-//   Disciplina *dir;
-//   int cor;
-//   //   0 =preto
-//   //   1 = vermelho
-// };
-
 // --------------------------------------------------------------------------------------
 // funções base para todas as arvores
+int delvolver_chave(Nobase *no) {
+  int chave;
+  if (no->tipo == ALUNO) {
+    chave = no->dado.info_aluno.matricula;
+
+  } else if (no->tipo == CURSO) {
+    chave = no->dado.info_curso.cod_curso;
+
+  } else {
+    chave = no->dado.info_disciplina.cod_disciplinas;
+  }
+
+  return chave;
+}
+
+Nobase *busca(Nobase *no, int cod) {
+  Nobase *achou = NULL;
+
+  if (no != NULL) {
+    if (delvolver_chave(no) == cod) {
+
+      achou = no;
+
+    } else if (cod < delvolver_chave(no)) {
+
+      achou = busca(no->esq, cod);
+    } else {
+      achou = busca(no->dir, cod);
+    }
+  }
+  return achou;
+}
+
 void rotacionar_esq(Nobase **r) {
   Nobase *auxi = (*r)->dir;
   (*r)->dir = auxi->esq;
@@ -155,25 +156,6 @@ int cor(Nobase *r) {
 // --------------------------------------------------------------------------------------
 // todas as funções auxiliares de aluno
 
-int buscar_aluno(Nobase *aluno, int mat) {
-  int achou;
-
-  if (aluno != NULL) {
-    if (aluno->dado.info_aluno.matricula == mat) {
-
-      achou = 1;
-
-    } else if (mat < aluno->dado.info_aluno.matricula) {
-
-      achou = buscar_aluno(aluno->esq, mat);
-    } else {
-      achou = buscar_aluno(aluno->dir, mat);
-    }
-  } else {
-    achou = 0;
-  }
-  return achou;
-}
 Nobase *ler_dados_aluno(Nobase *aluno, Nobase *curso) {
 
   Nobase *novo = NULL;
@@ -190,7 +172,7 @@ Nobase *ler_dados_aluno(Nobase *aluno, Nobase *curso) {
 
       printf("Digite a matricula do aluno :");
       scanf("%d", &mat);
-      while (buscar_aluno(aluno, mat)) {
+      while (busca(aluno, mat) != NULL) {
         printf("a matricula do aluno ja existe, tente novamente :");
         scanf("%d", &mat);
       }
@@ -204,7 +186,7 @@ Nobase *ler_dados_aluno(Nobase *aluno, Nobase *curso) {
       printf("Digite o codigo do seu curso:");
       scanf("%d", &cod);
 
-      while (!(buscar_curso(curso, cod))) {
+      while (!(busca(curso, cod))) {
         printf("Curso não encontrado, Digite o codigo do seu curso novamente:");
         scanf("%d", &cod);
       }
@@ -242,32 +224,11 @@ int inserir_no(Nobase **r, Nobase *novo) {
 
     (*r) = novo;
     sucesso = 1;
+  } else if (delvolver_chave(novo) < delvolver_chave((*r))) {
+
+    sucesso = inserir_no(&((*r)->esq), novo);
   } else {
-    if (novo->tipo == ALUNO) {
-      if (novo->dado.info_aluno.matricula < (*r)->dado.info_aluno.matricula) {
-
-        sucesso = inserir_no(&((*r)->esq), novo);
-      } else {
-        sucesso = inserir_no(&((*r)->dir), novo);
-      }
-
-    } else if (novo->tipo == CURSO) {
-      if (novo->dado.info_curso.cod_curso < (*r)->dado.info_curso.cod_curso) {
-
-        sucesso = inserir_no(&((*r)->esq), novo);
-      } else {
-        sucesso = inserir_no(&((*r)->dir), novo);
-      }
-
-    } else {
-      if (novo->dado.info_disciplina.cod_disciplinas <
-          (*r)->dado.info_disciplina.cod_disciplinas) {
-
-        sucesso = inserir_no(&((*r)->esq), novo);
-      } else {
-        sucesso = inserir_no(&((*r)->dir), novo);
-      }
-    }
+    sucesso = inserir_no(&((*r)->dir), novo);
   }
 
   if (cor((*r)->esq) == Preto && cor((*r)->dir) == Vermelho) {
@@ -303,13 +264,12 @@ int inserir(Nobase **r, Nobase *novo) {
 
 Nobase *ler_dados_curso(Nobase *cursos) {
 
-  Nobase *novo;
-  novo = NULL;
+  Nobase *novo = (Nobase *)malloc(sizeof(Nobase));
   if (novo != NULL) {
     int cod;
     printf("Digite o codigo do curso :");
     scanf("%d", &cod);
-    while (buscar_curso(cursos, cod)) {
+    while (busca(cursos, cod) != NULL) {
       printf(" o codigo do curso ja exite, tente novamente :");
       scanf("%d", &cod);
     }
@@ -326,7 +286,7 @@ Nobase *ler_dados_curso(Nobase *cursos) {
     printf("Digite a quantidade de semanas: ");
     scanf("%d", &semanas);
 
-    while (semanas != 15 || semanas != 18 || semanas != 20) {
+    while (((semanas != 15) && (semanas != 18) && (semanas != 20))) {
       printf("Digite a quantidade de semanas inavalida, tente (exemplo: 15, "
              "18, 20. Na UFPI é 15) : ");
       scanf("%d", &semanas);
@@ -345,50 +305,32 @@ Nobase *ler_dados_curso(Nobase *cursos) {
   return novo;
 }
 
-int buscar_curso(Nobase *curso, int cod) {
-  int achou;
-
-  if (curso != NULL) {
-    if (curso->dado.info_curso.cod_curso == cod) {
-
-      achou = 1;
-
-    } else if (cod < curso->dado.info_curso.cod_curso) {
-
-      achou = buscar_curso(curso->esq, cod);
-    } else {
-      achou = buscar_curso(curso->dir, cod);
-    }
-  } else {
-    achou = 0;
-  }
-  return achou;
-}
-
 // --------------------------------------------------------------------------------------
 
 // --------------------------------------------------------------------------------------
 // todas as funções auxiliares de disciplinas
 
-int ler_dados_disciplinas(Nobase *disciplinas, Nobase **curso) {
-  int sucesso;
+int ler_dados_disciplinas(Nobase *curso) {
+  int sucesso = 0;
 
-  if ((*curso) != NULL) {
+  if (curso != NULL) {
 
     int cod_curso;
     printf("Digite o codigo do curso dessa disciplina : ");
     scanf("%d", &cod_curso);
-    while (!buscar_curso((*curso), cod_curso)) {
+    while (busca(curso, cod_curso) == NULL) {
       printf("codigo invalido, digite o codigo de um curso valido : ");
       scanf("%d", &cod_curso);
     }
-    Nobase *novo;
-    novo = NULL;
+    Nobase *curso_encontrado = busca(curso, cod_curso);
+    Nobase *novo = (Nobase *)malloc(sizeof(Nobase));
+
     if (novo != NULL) {
       int cod;
       printf("Digite o codigo da disciplina :");
       scanf("%d", &cod);
-      while (buscar_disciplina(disciplinas, cod)) {
+      while (busca(curso_encontrado->dado.info_curso.endereço_disciplina,
+                   cod) != NULL) {
         printf(" o codigo da disciplina ja existe, tente novamente :");
         scanf("%d", &cod);
       }
@@ -398,9 +340,10 @@ int ler_dados_disciplinas(Nobase *disciplinas, Nobase **curso) {
       getchar(); // limpa o buffer
 
       int bloco;
-      printf("Digite o bloco da disciplina: menor que %d ",(*curso)->dado.info_curso.quant_blocos);
+      printf("Digite o bloco da disciplina: menor que %d ",
+             curso_encontrado->dado.info_curso.quant_blocos);
       scanf("%d", &bloco);
-      while (bloco > (*curso)->dado.info_curso.quant_blocos) {
+      while (bloco > curso_encontrado->dado.info_curso.quant_blocos) {
         printf(" numero do bloco invalido, tente novamente:");
         scanf("%d", &bloco);
       }
@@ -408,47 +351,44 @@ int ler_dados_disciplinas(Nobase *disciplinas, Nobase **curso) {
       int carga;
       printf("Digite a carga horaria: ");
       scanf("%d", &carga);
-      while ( carga % (*curso)->dado.info_curso.num_semanas != 0) {
-         printf("carga horaria invalida, Digite a carga horaria que seja um numero múltipla do número de semanas do curso que é %d : ", (*curso)->dado.info_curso.num_semanas);
-         scanf("%d", &carga);
-
-      
+      while (carga % curso_encontrado->dado.info_curso.num_semanas != 0) {
+        printf("carga horaria invalida, Digite a carga horaria que seja um "
+               "numero múltipla do número de semanas do curso que é %d : ",
+               curso_encontrado->dado.info_curso.num_semanas);
+        scanf("%d", &carga);
       }
-
-
 
       novo->dado.info_disciplina.cod_disciplinas = cod;
       strcpy(novo->dado.info_disciplina.nome_disciplina, nome);
-      novo->dado.info_disciplina.bloco= bloco;
+      novo->dado.info_disciplina.bloco = bloco;
       novo->dado.info_disciplina.carga_horaria = carga;
       novo->cor = Vermelho;
       novo->tipo = DISCIPLINA;
       novo->esq = NULL;
       novo->dir = NULL;
 
-      sucesso = inserir(curso, novo);
+      sucesso = inserir(
+          (&curso_encontrado->dado.info_curso.endereço_disciplina), novo);
     }
-  } else {
-    sucesso = 0;
   }
   return sucesso;
 }
-int buscar_disciplina(Nobase *disciplinas, int cod){
-    int achou;
 
-  if (disciplinas != NULL) {
-    if (disciplinas->dado.info_disciplina.cod_disciplinas == cod) {
+// ------------------------------------------------------------------------------------
+// funções de imprimir
+// (1) Imprimir matricula e nome dos alunos de um determinado curso, no qual o
+// usuário informe o código do curso;
 
-      achou = 1;
+void imprimir_matricula_nome_alunos(Nobase *alunos, int cod_curso) {
 
-    } else if (cod < disciplinas->dado.info_disciplina.cod_disciplinas) {
+  if (alunos != NULL) {
 
-      achou = buscar_curso(disciplinas->esq, cod);
-    } else {
-      achou = buscar_curso(disciplinas->dir, cod);
+    imprimir_matricula_nome_alunos(alunos->esq, cod_curso);
+    if (alunos->dado.info_aluno.cod_curso == cod_curso) {
+      printf("Matriculo : %d \n", alunos->dado.info_aluno.matricula);
+      printf("Nome : %s \n", alunos->dado.info_aluno.nome);
     }
-  } else {
-    achou = 0;
+
+    imprimir_matricula_nome_alunos(alunos->dir, cod_curso);
   }
-  return achou;
 }
