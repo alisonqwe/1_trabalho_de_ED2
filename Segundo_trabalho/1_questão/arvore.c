@@ -62,6 +62,42 @@ struct nobase {
 
 // --------------------------------------------------------------------------------------
 // funções base para todas as arvores
+
+
+int remover_no(Nobase** no, int chave){
+  int sucesso =0;
+
+  if ((*no)!= NULL) {
+
+    Nobase *achou = busca((*no), chave);
+
+    if (achou != NULL) {
+
+      if ( (delvolver_chave(achou)) < chave ) {
+
+        if (cor(achou->esq) == Preto && cor(achou->esq->esq)== Preto) {
+
+
+        
+        }
+
+
+
+      
+      }
+    
+    }
+  
+  }
+
+
+
+}
+
+
+
+
+
 int delvolver_chave(Nobase *no) {
   int chave;
   if (no->tipo == ALUNO) {
@@ -115,14 +151,14 @@ void rotacionar_dir(Nobase **r) {
 
 void troca_cor(Nobase **r) {
   if (*r != NULL) {
-    if ((*r)->cor == Vermelho) {
+    if (cor((*r)) == Vermelho) {
       (*r)->cor = Preto;
     } else {
       (*r)->cor = Vermelho;
     }
 
     if ((*r)->esq != NULL) {
-      if ((*r)->esq->cor == Vermelho) {
+      if (cor((*r)->esq) == Vermelho) {
         (*r)->esq->cor = Preto;
       } else {
         (*r)->esq->cor = Vermelho;
@@ -130,7 +166,7 @@ void troca_cor(Nobase **r) {
     }
 
     if ((*r)->dir != NULL) {
-      if ((*r)->dir->cor == Vermelho) {
+      if (cor((*r)->dir) == Vermelho) {
         (*r)->dir->cor = Preto;
 
       } else {
@@ -449,42 +485,219 @@ void quante_alunos_curso(Nobase *alunos, int cod_curso) {
 
 // ------------------------------------------------------------------------------------
 // (4) Imprimir a árvore de cursos em ordem crescente pelo código do curso;
-void imprimir_disciplinas_cresente(Nobase * disciplinas){
+void imprimir_curso(Nobase *curso) {
 
-   if (disciplinas!= NULL) {
+  if (curso != NULL) {
 
-    imprimir_disciplinas_cresente(disciplinas->esq);
-    printf("Codigo da disciplina : %d",disciplinas->dado.info_disciplina.cod_disciplinas);
-    printf("Nome da disciplina : %s",disciplinas->dado.info_disciplina.nome_disciplina);
-    printf("Bloco da disciplina: %d",disciplinas->dado.info_disciplina.bloco);
-    printf("Carga horaria da disciplina : %d",disciplinas->dado.info_disciplina.carga_horaria);
-    imprimir_disciplinas_cresente(disciplinas->dir);
-   
-  
-  }
-}
-void imprimir_cursos_cresente(Nobase * cursos){
+    printf("Codigo do curso : %d", curso->dado.info_curso.cod_curso);
+    printf("Nome do curso : %s", curso->dado.info_curso.nome_curso);
+    printf("Quantidade de blocos do curso : %d",
+           curso->dado.info_curso.quant_blocos);
+    printf("Numero de semanas do curso : %d",
+           curso->dado.info_curso.num_semanas);
 
-  if (cursos!= NULL) {
-
-    imprimir_cursos_cresente(cursos->esq);
-    printf("Codigo do curso : %d",cursos->dado.info_curso.cod_curso);
-    printf("Nome do curso : %s",cursos->dado.info_curso.nome_curso);
-    printf("Quantidade de blocos do curso : %d",cursos->dado.info_curso.quant_blocos);
-    printf("Numero de semanas do curso : %d",cursos->dado.info_curso.num_semanas);
-
-    if (cursos->dado.info_curso.endereço_disciplina != NULL) {
+    if (curso->dado.info_curso.endereço_disciplina != NULL) {
 
       printf("Disciplinas do curso : \n");
-      imprimir_disciplinas_cresente(cursos->dado.info_curso.endereço_disciplina);
+      imprimir_disciplinas_cresente(curso->dado.info_curso.endereço_disciplina);
+    }
+  }
+}
+void imprimir_cursos_cresente(Nobase *cursos) {
+
+  if (cursos != NULL) {
+
+    imprimir_cursos_cresente(cursos->esq);
+    imprimir_curso(cursos);
+    imprimir_cursos_cresente(cursos->dir);
+  }
+}
+
+// ------------------------------------------------------------------------------------
+// (5) Imprimir os dados de um curso dado o código do mesmo;
+void imprimir_curso_codigo(Nobase *cursos, int cod_curso) {
+
+  if (cursos != NULL) {
+
+    Nobase *curso_achou = busca(cursos, cod_curso);
+    if (curso_achou != NULL) {
+
+      imprimir_curso(curso_achou);
+    }
+  }
+}
+
+// ------------------------------------------------------------------------------------
+// (6) Imprimir todos os cursos com a mesma quantidade de blocos, onde o usuário
+// informe a quantidade de blocos;
+
+void imprimir_curso_iguais_quant_blocos(Nobase *cursos, int quant_blocos) {
+
+  if (cursos != NULL) {
+    imprimir_curso_iguais_quant_blocos(cursos, quant_blocos);
+
+    if (cursos->dado.info_curso.quant_blocos == quant_blocos) {
+      imprimir_curso(cursos);
+    }
+
+    imprimir_curso_iguais_quant_blocos(cursos, quant_blocos);
+  }
+}
+
+// ----------------------------------------------------------------------------------
+// (7) Imprimir a árvore de disciplinas em ordem
+// crescente pelo código das disciplinas dado o código do curso;
+
+void imprimir_disciplinas_cresente(Nobase *disciplinas) {
+
+  if (disciplinas != NULL) {
+
+    imprimir_disciplinas_cresente(disciplinas->esq);
+    imprimir_disciplina(disciplinas);
+    imprimir_disciplinas_cresente(disciplinas->dir);
+  }
+}
+
+void imprimir_disciplinas_do_curso(Nobase *cursos, int cod_curso) {
+
+  if (cursos != NULL) {
+
+    Nobase *curso_achou = busca(cursos, cod_curso);
+    if (curso_achou != NULL) {
+      imprimir_disciplinas_cresente(
+          curso_achou->dado.info_curso.endereço_disciplina);
+    }
+  }
+}
+// ----------------------------------------------------------------------------------
+//(8) Imprimir os dados de uma disciplina dado o código dela e do curso ao qual
+// ela pertence;
+
+void imprimir_disciplina(Nobase *disciplinas) {
+
+  if (disciplinas != NULL) {
+    printf("Codigo da disciplina : %d",
+           disciplinas->dado.info_disciplina.cod_disciplinas);
+    printf("Nome da disciplina : %s",
+           disciplinas->dado.info_disciplina.nome_disciplina);
+    printf("Bloco da disciplina: %d", disciplinas->dado.info_disciplina.bloco);
+    printf("Carga horaria da disciplina : %d",
+           disciplinas->dado.info_disciplina.carga_horaria);
+  }
+}
+
+void imprimir_disciplina_do_curso(Nobase *cursos, int cod_curso,
+                                  int cod_disciplina) {
+
+  if (cursos != NULL) {
+
+    Nobase *curso_achou = busca(cursos, cod_curso);
+    if (curso_achou != NULL) {
+
+      Nobase *disciplina_achou = busca(
+          curso_achou->dado.info_curso.endereço_disciplina, cod_disciplina);
+
+      if (disciplina_achou != NULL) {
+        imprimir_disciplina(disciplina_achou);
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------------
+// (9) Imprimir as disciplinas de um determinado bloco de um curso, dado o bloco
+// e o código do curso;
+void imprimir_disciplinas_bloco(Nobase *disciplinas, int bloco) {
+
+  if (disciplinas != NULL) {
+    imprimir_disciplinas_bloco(disciplinas->esq, bloco);
+    if (disciplinas->dado.info_disciplina.bloco == bloco) {
+      imprimir_disciplina(disciplinas);
+    }
+    imprimir_disciplinas_bloco(disciplinas->dir, bloco);
+  }
+}
+void imprimir_disciplinas_bloco_curso(Nobase *cursos, int cod_curso,
+                                      int num_bloco) {
+
+  if (cursos != NULL) {
+
+    Nobase *curso_achou = busca(cursos, cod_curso);
+
+    if (curso_achou != NULL) {
+
+      imprimir_disciplinas_bloco(
+          curso_achou->dado.info_curso.endereço_disciplina, num_bloco);
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------------
+//(10)Imprimir todas as disciplinas de um determinado
+// curso com a mesma carga horária, onde o código do curso e a carga horária
+// devem ser informadas pelo usuário;
+
+void imprimir_disciplinas_carga_horaria(Nobase *disciplinas,
+                                        int carga_horaria) {
+
+  if (disciplinas != NULL) {
+    imprimir_disciplinas_carga_horaria(disciplinas->esq, carga_horaria);
+    if (disciplinas->dado.info_disciplina.carga_horaria == carga_horaria) {
+
+      imprimir_disciplina(disciplinas);
+    }
+    imprimir_disciplinas_carga_horaria(disciplinas->dir, carga_horaria);
+  }
+}
+
+void imprimir_disciplinas_curso_carga_horaria(Nobase *cursos, int cod_curso,
+                                              int carga_horaria) {
+
+  if (cursos != NULL) {
+
+    Nobase *curso_achou = busca(cursos, cod_curso);
+
+    if (curso_achou != NULL) {
+
+      imprimir_disciplinas_carga_horaria(
+          curso_achou->dado.info_curso.endereço_disciplina, carga_horaria);
+    }
+  }
+}
+
+
+// ----------------------------------------------------------------------------------
+//(11)Excluir uma disciplina dado o código
+// da disciplina e o código do curso; 
+
+void remover_no(Nobase** no, int chave){
+
+  if ((*no)!= NULL) {
+
+    Nobase *achou = busca((*no), chave);
+
+    if () {
+    
+    }
+  
+  }
+
+
+
+}
+void remover_disciplina_curso(Nobase ** cursos, int cod_curso, int cod_disciplina){
+
+
+  if ((*cursos)!= NULL) {
+
+    Nobase *curso_achou = busca((*cursos), cod_curso);
+
+    if (curso_achou != NULL) {
+
+
 
     
     }
-    imprimir_cursos_cresente(cursos->dir);
   
   }
-
-
-
-
 }
