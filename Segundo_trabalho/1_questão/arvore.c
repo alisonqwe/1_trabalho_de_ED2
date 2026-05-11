@@ -64,21 +64,69 @@ struct nobase {
 // funções base para todas as arvores
 
 int remover_no(Nobase **no, int chave) {
+
+  int sucesso = 0;
+  if (busca((*no), chave) != NULL) {
+
+    sucesso = remover_no_auxiliar(no, chave);
+
+    if (sucesso == 1 && (*no) != NULL) {
+
+      (*no)->cor = Preto;
+    }
+  }
+
+  return sucesso;
+}
+int remover_no_auxiliar(Nobase **no, int chave) {
   int sucesso = 0;
 
   if ((*no) != NULL) {
 
-    Nobase *achou = busca((*no), chave);
+    if (busca((*no), chave) != NULL) {
 
-    if (achou != NULL) {
+      if (chave < (delvolver_chave((*no)))) {
 
-      if ((delvolver_chave(achou)) < chave) {
+        if (cor((*no)->esq) == Preto && cor((*no)->esq->esq) == Preto) {
 
-        if (cor(achou->esq) == Preto && cor(achou->esq->esq) == Preto) {
+          mover_vermelho_esquerda(no);
+        }
+
+        sucesso = remover_no_auxiliar(&(*no)->esq, chave);
+      } else {
+
+        if (cor((*no)->esq) == Vermelho) {
+          rotacionar_dir(no);
+        }
+        if (chave == delvolver_chave((*no)) && (*no)->dir == NULL) {
+          Nobase *auxi = (*no);
+          (*no) = NULL;
+          free(auxi);
+        } else {
+          if (cor((*no)->dir) == Preto && cor((*no)->dir->esq) == Preto) {
+
+            mover_vermelho_direita(no);
+          }
+
+          if (chave == delvolver_chave((*no))) {
+            Nobase *menor = buscar_menor((*no)->dir);
+            (*no)->dado = menor->dado;
+            remover_menor(&(*no)->dir);
+
+          } else {
+            sucesso = remover_no_auxiliar(&(*no)->dir, chave);
+          }
         }
       }
+      if ((*no) != NULL) {
+        balancear(no);
+      }
+
+      sucesso = 1;
     }
   }
+
+  return sucesso;
 }
 
 int delvolver_chave(Nobase *no) {
@@ -94,6 +142,21 @@ int delvolver_chave(Nobase *no) {
   }
 
   return chave;
+}
+
+void balancear(Nobase **no) {
+  if (*no != NULL) {
+
+    if (cor((*no)->dir) == Vermelho) {
+      rotacionar_esq(no);
+    }
+    if (cor((*no)->esq) == Vermelho && cor((*no)->esq->esq) == Vermelho) {
+      rotacionar_dir(no);
+    }
+    if (cor((*no)->dir) == Vermelho && cor((*no)->esq) == Vermelho) {
+      troca_cor(no);
+    }
+  }
 }
 
 Nobase *busca(Nobase *no, int cod) {
@@ -114,6 +177,39 @@ Nobase *busca(Nobase *no, int cod) {
   return achou;
 }
 
+Nobase *buscar_menor(Nobase *no) {
+
+  Nobase *menor = no;
+  if (no != NULL) {
+
+    while (menor->esq != NULL) {
+
+      menor = menor->esq;
+    }
+  }
+
+  return menor;
+}
+
+void remover_menor(Nobase **no) {
+
+  if (*no != NULL) {
+    if ((*no)->esq == NULL) {
+      Nobase *auxi = (*no);
+      (*no) = NULL;
+      free(auxi);
+
+    } else {
+      if (cor((*no)->esq) == Preto && cor((*no)->esq->esq) == Preto) {
+        mover_vermelho_esquerda(no);
+      }
+
+      remover_menor(&(*no)->esq);
+      balancear(no);
+    }
+  }
+}
+
 void rotacionar_esq(Nobase **r) {
   Nobase *auxi = (*r)->dir;
   (*r)->dir = auxi->esq;
@@ -130,6 +226,28 @@ void rotacionar_dir(Nobase **r) {
   auxi->cor = (*r)->cor;
   (*r)->cor = Vermelho;
   (*r) = auxi;
+}
+
+void mover_vermelho_esquerda(Nobase **no) {
+
+  troca_cor(no);
+
+  if (cor((*no)->dir->esq) == Vermelho) {
+
+    rotacionar_dir(&(*no)->dir);
+    rotacionar_esq(no);
+    troca_cor(no);
+  }
+}
+void mover_vermelho_direita(Nobase **no) {
+
+  troca_cor(no);
+
+  if (cor((*no)->esq->esq) == Vermelho) {
+
+    rotacionar_dir(no);
+    troca_cor(no);
+  }
 }
 
 void troca_cor(Nobase **r) {
@@ -517,13 +635,13 @@ void imprimir_curso_codigo(Nobase *cursos, int cod_curso) {
 void imprimir_curso_iguais_quant_blocos(Nobase *cursos, int quant_blocos) {
 
   if (cursos != NULL) {
-    imprimir_curso_iguais_quant_blocos(cursos, quant_blocos);
+    imprimir_curso_iguais_quant_blocos(cursos->esq, quant_blocos);
 
     if (cursos->dado.info_curso.quant_blocos == quant_blocos) {
       imprimir_curso(cursos);
     }
 
-    imprimir_curso_iguais_quant_blocos(cursos, quant_blocos);
+    imprimir_curso_iguais_quant_blocos(cursos->dir, quant_blocos);
   }
 }
 
@@ -652,24 +770,20 @@ void imprimir_disciplinas_curso_carga_horaria(Nobase *cursos, int cod_curso,
 //(11)Excluir uma disciplina dado o código
 // da disciplina e o código do curso;
 
-void remover_no(Nobase **no, int chave) {
-
-  if ((*no) != NULL) {
-
-    Nobase *achou = busca((*no), chave);
-
-    if () {
-    }
-  }
-}
-void remover_disciplina_curso(Nobase **cursos, int cod_curso,
-                              int cod_disciplina) {
+int remover_disciplina_curso(Nobase **cursos, int cod_curso,
+                             int cod_disciplina) {
+  int sucesso = 0;
 
   if ((*cursos) != NULL) {
 
     Nobase *curso_achou = busca((*cursos), cod_curso);
 
     if (curso_achou != NULL) {
+
+      sucesso = remover_no(&(curso_achou->dado.info_curso.endereço_disciplina),
+                           cod_disciplina);
     }
   }
+
+  return sucesso;
 }
