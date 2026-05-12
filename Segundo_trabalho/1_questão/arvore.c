@@ -544,14 +544,14 @@ void imprimir_matricula_nome_alunos_curso_ano(Nobase *alunos, int cod_curso,
 
   if (alunos != NULL) {
 
-    imprimir_matricula_nome_alunos(alunos->esq, cod_curso);
+    imprimir_matricula_nome_alunos_curso_ano(alunos->esq, cod_curso,ano_ingresso);
     if ((alunos->dado.info_aluno.cod_curso == cod_curso) &&
         (alunos->dado.info_aluno.ano_ingresso == ano_ingresso)) {
       printf("Matriculo : %d \n", alunos->dado.info_aluno.matricula);
       printf("Nome : %s \n", alunos->dado.info_aluno.nome);
     }
 
-    imprimir_matricula_nome_alunos(alunos->dir, cod_curso);
+   imprimir_matricula_nome_alunos_curso_ano(alunos->esq, cod_curso,ano_ingresso);
   }
 }
 
@@ -782,6 +782,28 @@ int remover_disciplina_curso(Nobase **cursos, int cod_curso,
 
       sucesso = remover_no(&(curso_achou->dado.info_curso.endereço_disciplina),
                            cod_disciplina);
+    }
+  }
+
+  return sucesso;
+}
+
+// ----------------------------------------------------------------------------------
+//(12)Excluir um curso dado o código do
+// mesmo, desde que não tenha nenhuma disciplina cadastrada para aquele curso.
+int remover_curso_sem_disciplinas(Nobase **cursos, int cod_curso) {
+  int sucesso = 0;
+
+  if (*cursos != NULL) {
+
+    Nobase *curso_achou = busca(*cursos, cod_curso);
+
+    if (curso_achou != NULL) {
+
+      if (curso_achou->dado.info_curso.endereço_disciplina == NULL) {
+
+        sucesso = remover_no(cursos, cod_curso);
+      }
     }
   }
 

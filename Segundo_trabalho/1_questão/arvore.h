@@ -9,8 +9,6 @@ typedef struct nobase Nobase;
 
 // oque falta :
 
-//(12)Excluir um curso dado o código do
-// mesmo, desde que não tenha nenhuma disciplina cadastrada para aquele curso.
 
 // --------------------------------------------------------------------------------------
 // funções base para todas as arvores
@@ -124,5 +122,11 @@ void imprimir_disciplinas_curso_carga_horaria(Nobase *, int, int);
 //(11)Excluir uma disciplina dado o código
 // da disciplina e o código do curso;
 int remover_disciplina_curso(Nobase **, int, int);
+
+
+// ----------------------------------------------------------------------------------
+//(12)Excluir um curso dado o código do
+// mesmo, desde que não tenha nenhuma disciplina cadastrada para aquele curso.
+int remover_curso_sem_disciplinas(Nobase **, int);
 
 #endif
