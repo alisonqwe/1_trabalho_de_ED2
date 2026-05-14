@@ -41,5 +41,8 @@ void juntar_nos_folhas_centro_direita(Nobase **) ;
 void juntar_nos_internos_esquerda_centro(Nobase **o, Nobase **);
 
 
+void imprimir_em_ordem(Nobase *) ;
+
+
 
 #endif

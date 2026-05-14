@@ -1,9 +1,8 @@
 #include "arv23.h"
 
 // #include <stdio.h>
+#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-
 #define MAX_NOME 100
 
 struct infaluno {
@@ -212,10 +211,15 @@ int preparar_esquerda_centro_direita_info1(Nobase **no, Nobase **pai) {
             (*pai)->info2 = menor_dir->info1;
             sucesso =
                 remover_no(&(*pai)->dir, pai, devolver_chave_info1(menor_dir));
-          }else {
-            sucesso =0;
+          } else {
+            if ((*pai)->dir != NULL && (*pai)->dir->num_infos == 2) {
+              emprestar_folha_dir_para_cen(pai);
+              sucesso = 1;
+            } else {
+              juntar_nos_folhas_centro_direita(pai);
+              sucesso = 1;
+            }
           }
-
         } else {
 
           if (ehfolha((*pai)->cen)) {
@@ -435,9 +439,29 @@ int remover_no_info1(Nobase **no, Nobase **pai) {
 
     // antes de remover um intem, verifica se o no tem mais de 3
     // elemento
-    if (contar_infos((*no)->cen) < 3) {
 
-      sucesso = preparar_esquerda_centro_direita_info1(no, pai);
+    if (contar_infos((*no)->cen) < 3) {
+      if (pai == NULL) {
+        if (ehfolha((*no)->esq)) {
+          (*no)->info1 = (*no)->esq->info1;
+          (*no)->info2 = (*no)->cen->info1;
+          (*no)->num_infos = 2;
+
+          free((*no)->esq);
+          free((*no)->cen);
+
+          (*no)->esq = NULL;
+          (*no)->cen = NULL;
+          (*no)->dir = NULL;
+
+          sucesso = 1;
+        } else {
+          // aqui ainda precisa tratar raiz interna com filhos internos
+          sucesso = 0;
+        }
+      } else {
+        sucesso = preparar_esquerda_centro_direita_info1(no, pai);
+      }
 
     } else {
       Nobase *menor = buscar_menor((*no)->cen);
@@ -560,4 +584,21 @@ int remover(Nobase **raiz, int chave) {
   }
 
   return sucesso;
+}
+
+void imprimir_em_ordem(Nobase *no) {
+  if (no != NULL) {
+    imprimir_em_ordem(no->esq);
+
+    if (no->num_infos >= 1) {
+      printf("%d ", devolver_chave_info1(no));
+    }
+
+    imprimir_em_ordem(no->cen);
+
+    if (no->num_infos == 2) {
+      printf("%d ", devolver_chave_info2(no));
+      imprimir_em_ordem(no->dir);
+    }
+  }
 }
