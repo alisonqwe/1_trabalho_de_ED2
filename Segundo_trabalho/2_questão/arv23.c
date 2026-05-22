@@ -55,6 +55,32 @@ struct nobase {
   Nobase *cen;
   Nobase *dir;
 };
+
+int juntar_raiz_esquerda_centro(Nobase **no) {
+  int sucesso = 0;
+
+  Nobase *esq = (*no)->esq;
+  Nobase *cen = (*no)->cen;
+
+  if (esq != NULL && cen != NULL) {
+
+    if ((*no)->esq != NULL && (*no)->cen != NULL) {
+      (*no)->info1 = (*no)->esq->info1;
+      (*no)->info2 = (*no)->cen->info1;
+      (*no)->num_infos = 2;
+      (*no)->esq = NULL;
+      (*no)->cen = NULL;
+      (*no)->dir = NULL;
+
+      free(esq);
+      free(cen);
+      sucesso = 1;
+    }
+  }
+
+  return sucesso;
+}
+
 void emprestar_folha_cen_para_esq(Nobase **pai) {
   Nobase *esq = (*pai)->esq;
   Nobase *cen = (*pai)->cen;
@@ -119,6 +145,9 @@ int posicao_filho(Nobase *pai, Nobase *filho) {
 
   return pos;
 }
+// certo
+// quando o valor que quero remover estar no info 1 e na esquerda e o pai não é
+// null
 void juntar_folhas_esquerda_centro(Nobase **pai) {
 
   Nobase *esq = (*pai)->esq;
@@ -141,6 +170,7 @@ void juntar_folhas_esquerda_centro(Nobase **pai) {
     (*pai)->num_infos = 0;
   }
 }
+// certo
 void juntar_nos_folhas_centro_direita(Nobase **pai) {
   Nobase *cen = (*pai)->cen;
   Nobase *dir = (*pai)->dir;
@@ -154,7 +184,7 @@ void juntar_nos_folhas_centro_direita(Nobase **pai) {
 
   (*pai)->num_infos = 1;
 }
-
+// certo
 void juntar_nos_internos_centro_direita(Nobase **pai) {
 
   (*pai)->cen->esq->info1 = (*pai)->cen->info1;
@@ -169,6 +199,7 @@ void juntar_nos_internos_centro_direita(Nobase **pai) {
   free((*pai)->dir);
   (*pai)->dir = NULL;
 }
+// certo
 void juntar_nos_internos_esquerda_centro(Nobase **no, Nobase **pai) {
 
   (*no)->esq->info1 = (*no)->info1;
@@ -186,7 +217,7 @@ void juntar_nos_internos_esquerda_centro(Nobase **no, Nobase **pai) {
 int preparar_esquerda_centro_direita_info1(Nobase **no, Nobase **pai) {
   int sucesso = 0;
 
-  if ((*pai) != NULL) {
+  if (pai != NULL && *pai != NULL) {
 
     if ((*pai)->num_infos == 2) {
 
@@ -298,7 +329,7 @@ int remover_folha_info1(Nobase **no, Nobase **pai) {
 
   } else {
     // verifica se o pai dele é null
-    if (*pai != NULL) {
+    if (pai != NULL && *pai != NULL) {
 
       if (posicao_filho(*pai, *no) == 0) {
 
@@ -435,14 +466,35 @@ int remover_no_info1(Nobase **no, Nobase **pai) {
 
     sucesso = remover_folha_info1(no, pai);
 
-  } else if (!ehfolha((*no))) {
+  } else {
 
-    // antes de remover um intem, verifica se o no tem mais de 3
-    // elemento
+    // Caso 1:
+    // Se a subárvore do centro tem informações suficientes,
+    // troca o info1 pelo menor do centro.
 
-    if (contar_infos((*no)->cen) < 3) {
-      if (pai == NULL) {
-        if (ehfolha((*no)->esq)) {
+    if (contar_infos((*no)->cen) > 3) {
+
+      Nobase *menor = buscar_menor((*no)->cen);
+
+      if (menor != NULL) {
+        (*no)->info1 = menor->info1;
+
+        sucesso = remover_no(&((*no)->cen), no, devolver_chave_info1(menor));
+      }
+
+    } else {
+
+      // Caso 2:
+      // Se o nó é raiz, ou seja, não tem pai.
+
+      if (pai == NULL || *pai == NULL) {
+
+        // Caso 2.1:
+        // Se os filhos da raiz são folhas, junta as duas folhas
+        // dentro da própria raiz.
+
+        if (ehfolha((*no)->esq) && ehfolha((*no)->cen)) {
+
           (*no)->info1 = (*no)->esq->info1;
           (*no)->info2 = (*no)->cen->info1;
           (*no)->num_infos = 2;
@@ -455,31 +507,56 @@ int remover_no_info1(Nobase **no, Nobase **pai) {
           (*no)->dir = NULL;
 
           sucesso = 1;
+
         } else {
-          // aqui ainda precisa tratar raiz interna com filhos internos
-          sucesso = 0;
+
+          // Caso 2.2:
+          // A raiz é interna e seus filhos também são internos.
+
+          // Aqui, como o centro não tem informações suficientes,
+          // tentamos pegar o maior da esquerda.
+
+          if (contar_infos((*no)->esq) >3) {
+
+            Nobase *maior = buscar_maior((*no)->esq);
+
+            if (maior != NULL) {
+
+              if (maior->num_infos == 2) {
+                (*no)->info1 = maior->info2;
+                sucesso =
+                    remover_no(&((*no)->esq), no, devolver_chave_info2(maior));
+              } else {
+                (*no)->info1 = maior->info1;
+                sucesso =
+                    remover_no(&((*no)->esq), no, devolver_chave_info1(maior));
+              }
+            }
+
+          } else {
+
+            // 2.3
+            //  centro fraco e esquerda fraca.
+
+            // Nesse caso, diminuir a altura da árvore.
+
+            sucesso = juntar_raiz_esquerda_centro(no);
+          }
         }
+
       } else {
+
+        // Caso 3:
+        // O nó não é raiz, então usa sua função de preparação
+        // com o pai.
+
         sucesso = preparar_esquerda_centro_direita_info1(no, pai);
-      }
-
-    } else {
-      Nobase *menor = buscar_menor((*no)->cen);
-
-      if (menor != NULL) {
-
-        (*no)->info1 = menor->info1;
-
-        // remove o elemento antigo lá da subárvore direita
-
-        sucesso = remover_no(&((*no)->cen), no, devolver_chave_info1(menor));
       }
     }
   }
 
   return sucesso;
 }
-
 int remover_no_info2(Nobase **no) {
   int sucesso = 0;
 
