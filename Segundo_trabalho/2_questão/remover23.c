@@ -5,20 +5,18 @@
 #include <stdlib.h>
 #define MAX_NOME 100
 
-// #include <stdio.h>
-
-
-
 int altura_simples(Nobase *no) {
-  if (no == NULL) return 0;
+  if (no == NULL)
+    return 0;
 
-  if (ehfolha(no)) return 1;
+  if (ehfolha(no))
+    return 1;
 
   return 1 + altura_simples(no->esq);
 }
 
 Nobase *criar_no_com_info(Dado info, Tipo_dado tipo) {
-  Nobase *novo = (Nobase*)malloc(sizeof(Nobase));
+  Nobase *novo = (Nobase *)malloc(sizeof(Nobase));
 
   if (novo != NULL) {
     novo->tipo = tipo;
@@ -219,39 +217,60 @@ int posicao_filho(Nobase *pai, Nobase *filho) {
 // null
 void juntar_folhas_esquerda_centro(Nobase **pai) {
 
-  Nobase *esq = (*pai)->esq;
-  Nobase *cen = (*pai)->cen;
+    Nobase *esq = (*pai)->esq;
+    Nobase *cen = (*pai)->cen;
 
-  esq->info1 = (*pai)->info1;
-  esq->info2 = cen->info1;
-  esq->num_infos = 2;
+    /*
+      Pai desce para esquerda.
+    */
+    esq->info2 = cen->info1;
+    esq->num_infos = 2;
 
-  free(cen);
+    free(cen);
 
-  (*pai)->cen = NULL;
+    /*
+      Se pai tinha 2 infos,
+      reorganiza.
+    */
+    if ((*pai)->num_infos == 2) {
 
-  if ((*pai)->num_infos == 2) {
-    (*pai)->info1 = (*pai)->info2;
-    (*pai)->cen = (*pai)->dir;
-    (*pai)->dir = NULL;
-    (*pai)->num_infos = 1;
-  } else {
-    (*pai)->num_infos = 0;
-  }
+        (*pai)->info1 = (*pai)->info2;
+
+        (*pai)->cen = (*pai)->dir;
+        (*pai)->dir = NULL;
+
+        (*pai)->num_infos = 1;
+    }
+    else {
+
+        /*
+          Pai ficou vazio.
+          A raiz resolve depois.
+        */
+        (*pai)->num_infos = 0;
+        (*pai)->cen = NULL;
+    }
 }
 // certo
 void juntar_nos_folhas_centro_direita(Nobase **pai) {
-  Nobase *cen = (*pai)->cen;
-  Nobase *dir = (*pai)->dir;
 
-  cen->info2 = (*pai)->info2;
+    Nobase *cen = (*pai)->cen;
+    Nobase *dir = (*pai)->dir;
 
-  cen->num_infos = 2;
+    /*
+      A chave do pai desce
+      para o centro.
+    */
+    cen->info2 = (*pai)->info2;
+    cen->num_infos = 2;
 
-  free(dir);
-  (*pai)->dir = NULL;
+    free(dir);
+    (*pai)->dir = NULL;
 
-  (*pai)->num_infos = 1;
+    /*
+      Pai perde uma info.
+    */
+    (*pai)->num_infos = 1;
 }
 // certo
 void juntar_nos_internos_centro_direita(Nobase **pai) {
@@ -279,7 +298,14 @@ void juntar_nos_internos_esquerda_centro(Nobase **no, Nobase **pai) {
   (*no)->dir = (*pai)->cen->cen;
   (*no)->num_infos = 2;
   (*no)->cen->num_infos = 2;
-  (*pai)->num_infos = 0;
+  if ((*pai)->num_infos == 2) {
+    (*pai)->info1 = (*pai)->info2;
+    (*pai)->cen = (*pai)->dir;
+    (*pai)->dir = NULL;
+    (*pai)->num_infos = 1;
+  } else {
+    (*pai)->num_infos = 0;
+  }
 }
 // função que vai pegar emprestado do no irmão do lado direito quando
 // nescessario, ou então juntar esses nos, quando o tamanho de ambos é <3
@@ -664,29 +690,168 @@ int remover_no_info2(Nobase **no) {
 
   return sucesso;
 }
-
 int remover_no(Nobase **no, Nobase **pai, int chave) {
 
-  int sucesso = 0;
+    int sucesso = 0;
 
-  if (*no != NULL) {
-    if (chave == devolver_chave_info1((*no))) {
-      sucesso = remover_no_info1(no, pai);
-    } else if ((*no)->num_infos == 2 && chave == devolver_chave_info2((*no))) {
-      sucesso = remover_no_info2(no);
-    } else if (chave < devolver_chave_info1((*no))) {
-      sucesso = remover_no(&(*no)->esq, no, chave);
-      if (sucesso) {
-        corrigir_altura_esquerda(no);
-      }
-    } else if ((*no)->num_infos == 1 || chave < devolver_chave_info2((*no))) {
-      sucesso = remover_no(&(*no)->cen, no, chave);
-    } else {
-      sucesso = remover_no(&(*no)->dir, no, chave);
+    if (*no != NULL) {
+
+        /*
+         =====================================================
+         CASO 1: A chave está no info1 do nó atual
+         =====================================================
+        */
+        if (chave == devolver_chave_info1((*no))) {
+
+            sucesso = remover_no_info1(no, pai);
+        }
+
+        /*
+         =====================================================
+         CASO 2: A chave está no info2 do nó atual
+         =====================================================
+        */
+        else if ((*no)->num_infos == 2 &&
+                 chave == devolver_chave_info2((*no))) {
+
+            sucesso = remover_no_info2(no);
+        }
+
+        /*
+         =====================================================
+         CASO 3: Descer para ESQUERDA
+         =====================================================
+        */
+        else if (chave < devolver_chave_info1((*no))) {
+
+            /*
+             Antes de descer:
+             verifica se o filho esquerdo pode ficar
+             abaixo do mínimo.
+            */
+            if ((*no)->esq != NULL &&
+                contar_infos((*no)->esq) <= 3) {
+
+                /*
+                 Tenta emprestar do centro.
+                */
+                if ((*no)->cen != NULL &&
+                    contar_infos((*no)->cen) > 3) {
+
+                    if (ehfolha((*no)->esq)) {
+                        emprestar_folha_cen_para_esq(no);
+                    }
+                }
+                else {
+
+                    /*
+                     Se não pode emprestar,
+                     junta esquerda + centro.
+                    */
+                    juntar_folhas_esquerda_centro(no);
+                }
+            }
+
+            sucesso =
+                remover_no(&(*no)->esq, no, chave);
+        }
+
+        /*
+         =====================================================
+         CASO 4: Descer para CENTRO
+         =====================================================
+        */
+        else if ((*no)->num_infos == 1 ||
+                 chave < devolver_chave_info2((*no))) {
+
+            /*
+             Centro pode ficar abaixo do mínimo?
+            */
+            if ((*no)->cen != NULL &&
+                contar_infos((*no)->cen) <= 3) {
+
+                /*
+                 tenta esquerda
+                */
+                if ((*no)->esq != NULL &&
+                    contar_infos((*no)->esq) > 3) {
+
+                    if (ehfolha((*no)->cen)) {
+                        emprestar_folha_esq_para_cen(no);
+                    }
+                }
+
+                /*
+                 tenta direita
+                */
+                else if ((*no)->num_infos == 2 &&
+                         (*no)->dir != NULL &&
+                         contar_infos((*no)->dir) > 3) {
+
+                    if (ehfolha((*no)->cen)) {
+                        emprestar_folha_dir_para_cen(no);
+                    }
+                }
+
+                /*
+                 Não pode emprestar → merge
+                */
+                else {
+
+                    if ((*no)->num_infos == 2) {
+
+                        juntar_nos_folhas_centro_direita(no);
+
+                    } else {
+
+                        juntar_folhas_esquerda_centro(no);
+                    }
+                }
+            }
+
+            sucesso =
+                remover_no(&(*no)->cen, no, chave);
+        }
+
+        /*
+         =====================================================
+         CASO 5: Descer para DIREITA
+         =====================================================
+        */
+        else {
+
+            /*
+             Filho direito vai ficar abaixo do mínimo?
+            */
+            if ((*no)->dir != NULL &&
+                contar_infos((*no)->dir) <= 3) {
+
+                /*
+                 tenta emprestar do centro
+                */
+                if ((*no)->cen != NULL &&
+                    contar_infos((*no)->cen) > 3) {
+
+                    if (ehfolha((*no)->dir)) {
+                        emprestar_folha_cen_para_dir(no);
+                    }
+                }
+
+                /*
+                 não conseguiu → junta
+                */
+                else {
+
+                    juntar_nos_folhas_centro_direita(no);
+                }
+            }
+
+            sucesso =
+                remover_no(&(*no)->dir, no, chave);
+        }
     }
-  }
 
-  return sucesso;
+    return sucesso;
 }
 
 int remover(Nobase **raiz, int chave) {
@@ -755,7 +920,7 @@ Dado criar_dado_aluno_teste(int matricula) {
 }
 
 Nobase *criar_no_teste(Dado info, Tipo_dado tipo) {
-  Nobase *novo = (Nobase *) malloc(sizeof(Nobase));
+  Nobase *novo = (Nobase *)malloc(sizeof(Nobase));
 
   if (novo != NULL) {
     novo->tipo = tipo;
@@ -792,7 +957,8 @@ void ordenar_3_infos_teste(Dado infos[], Tipo_dado tipo) {
   }
 }
 
-ResultadoInsercaoTeste inserir_rec_teste(Nobase *no, Dado info, Tipo_dado tipo) {
+ResultadoInsercaoTeste inserir_rec_teste(Nobase *no, Dado info,
+                                         Tipo_dado tipo) {
   ResultadoInsercaoTeste res;
   res.subiu = 0;
   res.dir = NULL;
@@ -968,7 +1134,8 @@ int inserir_teste(Nobase **raiz, int matricula) {
 // =============================================================
 
 void imprimir_estrutura(Nobase *no, int nivel) {
-  if (no == NULL) return;
+  if (no == NULL)
+    return;
 
   for (int i = 0; i < nivel; i++) {
     printf("   ");
@@ -990,7 +1157,8 @@ void imprimir_estrutura(Nobase *no, int nivel) {
 // =============================================================
 
 int buscar_chave_teste(Nobase *no, int chave) {
-  if (no == NULL) return 0;
+  if (no == NULL)
+    return 0;
 
   if (chave == devolver_chave_info1(no)) {
     return 1;
@@ -1016,12 +1184,14 @@ int buscar_chave_teste(Nobase *no, int chave) {
 // =============================================================
 
 int validar_ordem_teste(Nobase *no, int min, int max) {
-  if (no == NULL) return 1;
+  if (no == NULL)
+    return 1;
 
   int k1 = devolver_chave_info1(no);
 
   if (k1 <= min || k1 >= max) {
-    printf("\nERRO DE ORDEM: info1 = %d fora do intervalo (%d, %d)\n", k1, min, max);
+    printf("\nERRO DE ORDEM: info1 = %d fora do intervalo (%d, %d)\n", k1, min,
+           max);
     return 0;
   }
 
@@ -1043,20 +1213,21 @@ int validar_ordem_teste(Nobase *no, int min, int max) {
 }
 
 int validar_num_infos_teste(Nobase *no) {
-  if (no == NULL) return 1;
+  if (no == NULL)
+    return 1;
 
   if (no->num_infos < 1 || no->num_infos > 2) {
     printf("\nERRO: no com num_infos invalido: %d\n", no->num_infos);
     return 0;
   }
 
-  return validar_num_infos_teste(no->esq) &&
-         validar_num_infos_teste(no->cen) &&
+  return validar_num_infos_teste(no->esq) && validar_num_infos_teste(no->cen) &&
          validar_num_infos_teste(no->dir);
 }
 
 int validar_ponteiros_teste(Nobase *no) {
-  if (no == NULL) return 1;
+  if (no == NULL)
+    return 1;
 
   int folha = ehfolha(no);
 
@@ -1068,26 +1239,28 @@ int validar_ponteiros_teste(Nobase *no) {
   } else {
     if (no->num_infos == 1) {
       if (no->esq == NULL || no->cen == NULL || no->dir != NULL) {
-        printf("\nERRO: no interno com 1 info deve ter esq e cen, e nao deve ter dir.\n");
+        printf("\nERRO: no interno com 1 info deve ter esq e cen, e nao deve "
+               "ter dir.\n");
         printf("No: %d\n", devolver_chave_info1(no));
         return 0;
       }
     } else {
       if (no->esq == NULL || no->cen == NULL || no->dir == NULL) {
         printf("\nERRO: no interno com 2 infos deve ter esq, cen e dir.\n");
-        printf("No: %d | %d\n", devolver_chave_info1(no), devolver_chave_info2(no));
+        printf("No: %d | %d\n", devolver_chave_info1(no),
+               devolver_chave_info2(no));
         return 0;
       }
     }
   }
 
-  return validar_ponteiros_teste(no->esq) &&
-         validar_ponteiros_teste(no->cen) &&
+  return validar_ponteiros_teste(no->esq) && validar_ponteiros_teste(no->cen) &&
          validar_ponteiros_teste(no->dir);
 }
 
 int altura_folhas_teste(Nobase *no) {
-  if (no == NULL) return 0;
+  if (no == NULL)
+    return 0;
 
   if (ehfolha(no)) {
     return 1;
@@ -1096,7 +1269,8 @@ int altura_folhas_teste(Nobase *no) {
   int h_esq = altura_folhas_teste(no->esq);
   int h_cen = altura_folhas_teste(no->cen);
 
-  if (h_esq == -1 || h_cen == -1) return -1;
+  if (h_esq == -1 || h_cen == -1)
+    return -1;
 
   if (no->num_infos == 1) {
     if (h_esq != h_cen) {
@@ -1110,11 +1284,13 @@ int altura_folhas_teste(Nobase *no) {
 
   int h_dir = altura_folhas_teste(no->dir);
 
-  if (h_dir == -1) return -1;
+  if (h_dir == -1)
+    return -1;
 
   if (h_esq != h_cen || h_esq != h_dir) {
     printf("\nERRO: folhas em niveis diferentes.\n");
-    printf("No com chaves: %d | %d\n", devolver_chave_info1(no), devolver_chave_info2(no));
+    printf("No com chaves: %d | %d\n", devolver_chave_info1(no),
+           devolver_chave_info2(no));
     return -1;
   }
 
@@ -1122,12 +1298,17 @@ int altura_folhas_teste(Nobase *no) {
 }
 
 int validar_arvore_teste(Nobase *raiz) {
-  if (raiz == NULL) return 1;
+  if (raiz == NULL)
+    return 1;
 
-  if (!validar_num_infos_teste(raiz)) return 0;
-  if (!validar_ponteiros_teste(raiz)) return 0;
-  if (!validar_ordem_teste(raiz, -999999, 999999)) return 0;
-  if (altura_folhas_teste(raiz) == -1) return 0;
+  if (!validar_num_infos_teste(raiz))
+    return 0;
+  if (!validar_ponteiros_teste(raiz))
+    return 0;
+  if (!validar_ordem_teste(raiz, -999999, 999999))
+    return 0;
+  if (altura_folhas_teste(raiz) == -1)
+    return 0;
 
   return 1;
 }
@@ -1137,7 +1318,8 @@ int validar_arvore_teste(Nobase *raiz) {
 // =============================================================
 
 void liberar_arvore(Nobase *no) {
-  if (no == NULL) return;
+  if (no == NULL)
+    return;
 
   liberar_arvore(no->esq);
   liberar_arvore(no->cen);
@@ -1175,12 +1357,14 @@ void testar_remocao_teste(Nobase **raiz, int chave) {
   imprimir_estrutura(*raiz, 0);
 
   if (existia_antes && buscar_chave_teste(*raiz, chave)) {
-    printf("\nERRO: a chave %d ainda esta na arvore depois da remocao.\n", chave);
+    printf("\nERRO: a chave %d ainda esta na arvore depois da remocao.\n",
+           chave);
     exit(1);
   }
 
   if (!existia_antes && sucesso != 0) {
-    printf("\nERRO: a chave %d nao existia, mas remover retornou sucesso.\n", chave);
+    printf("\nERRO: a chave %d nao existia, mas remover retornou sucesso.\n",
+           chave);
     exit(1);
   }
 
@@ -1205,11 +1389,7 @@ void testar_remocao_teste(Nobase **raiz, int chave) {
 int main() {
   Nobase *raiz = NULL;
 
-  int chaves[] = {
-    50, 20, 70, 10, 30,
-    60, 80, 5, 15, 25,
-    35, 55, 65, 75, 85
-  };
+  int chaves[] = {50, 20, 70, 10, 30, 60, 80, 5, 15, 25, 35, 55, 65, 75, 85};
 
   int qtd_chaves = sizeof(chaves) / sizeof(chaves[0]);
 
@@ -1235,11 +1415,7 @@ int main() {
 
   printf("Arvore inicial OK.\n");
 
-  int remocoes[] = {
-    5, 15, 10, 25, 35,
-    30, 20, 55, 65, 60,
-    75, 85, 80, 70, 50
-  };
+  int remocoes[] = {5, 15, 10, 25, 35, 30, 20, 55, 65, 60, 75, 85, 80, 70, 50};
 
   int qtd_remocoes = sizeof(remocoes) / sizeof(remocoes[0]);
 
