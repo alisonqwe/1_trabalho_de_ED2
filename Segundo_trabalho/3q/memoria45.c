@@ -1,576 +1,751 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include "memoria45.h"
 
+/*
+    Limpa o buffer do teclado após leituras com scanf.
+*/
+void limpar_buffer() {
+    int c;
 
-// =====================================================
-// === FUNÇÕES DA LETRA A - CADASTRO DA ÁRVORE =========
-// =====================================================
-
-static int calcularBlocoInicial(long long enderecoInicial) {
-    int bloco;
-
-    bloco = enderecoInicial / TAM_BLOCO;
-
-    return bloco;
+    do {
+        c = getchar();
+    } while (c != '\n' && c != EOF);
 }
 
-static int calcularBlocoFinal(long long enderecoFinal) {
-    int bloco;
+/*
+    Cria um novo nó da Árvore 4-5.
+*/
+No45 *criar_no(int folha) {
+    No45 *novo = (No45 *) malloc(sizeof(No45));
 
-    bloco = enderecoFinal / TAM_BLOCO;
-
-    return bloco;
-}
-
-static long long calcularEnderecoInicial(int blocoInicial) {
-    long long endereco;
-
-    endereco = blocoInicial * TAM_BLOCO;
-
-    return endereco;
-}
-
-static long long calcularEnderecoFinal(int blocoFinal) {
-    long long endereco;
-
-    endereco = ((long long)(blocoFinal + 1) * TAM_BLOCO) - 1;
-
-    return endereco;
-}
-
-static Situacao alternarSituacao(Situacao situacaoAtual) {
-    Situacao proximaSituacao;
-
-    if (situacaoAtual == LIVRE) {
-        proximaSituacao = OCUPADO;
-    } else {
-        proximaSituacao = LIVRE;
+    if (novo == NULL) {
+        printf("Erro ao alocar memoria.\n");
+        exit(1);
     }
 
-    return proximaSituacao;
-}
+    novo->quantidade = 0;
+    novo->folha = folha;
 
-static NoMemoria *criarNo(Situacao situacao, long long enderecoInicial, long long enderecoFinal) {
-    NoMemoria *novo;
-
-    novo = (NoMemoria *) malloc(sizeof(NoMemoria));
-
-    if (novo != NULL) {
-        novo->situacao = situacao;
-        novo->enderecoInicial = enderecoInicial;
-        novo->enderecoFinal = enderecoFinal;
-        novo->blocoInicial = calcularBlocoInicial(enderecoInicial);
-        novo->blocoFinal = calcularBlocoFinal(enderecoFinal);
-        novo->anterior = NULL;
-        novo->proximo = NULL;
+    for (int i = 0; i < OVERFLOW_FILHOS; i++) {
+        novo->filhos[i] = NULL;
     }
 
     return novo;
 }
 
-static void inserirNoFim(Arvore45Memoria *arvore, NoMemoria *novo) {
-    if (novo != NULL) {
-        if (arvore->inicio == NULL) {
-            arvore->inicio = novo;
-            arvore->fim = novo;
+/*
+    Lê e valida a situação inicial do primeiro nó.
+*/
+char ler_situacao() {
+    char situacao;
+    int valido = 0;
+
+    do {
+        printf("Informe a situacao do primeiro no (L - livre / O - ocupado): ");
+        scanf(" %c", &situacao);
+        limpar_buffer();
+
+        situacao = toupper(situacao);
+
+        if (situacao == 'L' || situacao == 'O') {
+            valido = 1;
         } else {
-            arvore->fim->proximo = novo;
-            novo->anterior = arvore->fim;
-            arvore->fim = novo;
+            printf("Situacao invalida. Digite apenas L ou O.\n");
         }
 
-        arvore->quantidadeNos++;
+    } while (!valido);
+
+    return situacao;
+}
+
+/*
+    Lê e valida um endereço de memória.
+*/
+long long ler_endereco(char mensagem[]) {
+    long long endereco;
+    int leitura_valida = 0;
+
+    do {
+        printf("%s", mensagem);
+
+        if (scanf("%lld", &endereco) == 1 && endereco >= 0) {
+            leitura_valida = 1;
+        } else {
+            printf("Endereco invalido. Digite um numero maior ou igual a zero.\n");
+            limpar_buffer();
+        }
+
+    } while (!leitura_valida);
+
+    limpar_buffer();
+
+    return endereco;
+}
+
+/*
+    Alterna automaticamente entre Livre e Ocupado.
+*/
+char alternar_situacao(char situacao) {
+    char nova_situacao = 'L';
+
+    if (situacao == 'L') {
+        nova_situacao = 'O';
     }
+
+    return nova_situacao;
 }
 
-static void atualizarNoPorBlocos(NoMemoria *no, int blocoInicial, int blocoFinal) {
-    if (no != NULL) {
-        no->blocoInicial = blocoInicial;
-        no->blocoFinal = blocoFinal;
-        no->enderecoInicial = calcularEnderecoInicial(blocoInicial);
-        no->enderecoFinal = calcularEnderecoFinal(blocoFinal);
+/*
+    Cria um registro de memória com endereço e blocos calculados.
+*/
+RegistroMemoria criar_registro(char situacao,
+                               long long endereco_inicio,
+                               long long endereco_fim) {
+    RegistroMemoria registro;
+
+    registro.situacao = situacao;
+    registro.endereco_inicio = endereco_inicio;
+    registro.endereco_fim = endereco_fim;
+
+    registro.bloco_inicio = endereco_inicio / TAM_BLOCO;
+    registro.bloco_fim = endereco_fim / TAM_BLOCO;
+
+    return registro;
+}
+
+/*
+    Compara dois registros pelo bloco inicial.
+*/
+int comparar_registro(RegistroMemoria a, RegistroMemoria b) {
+    int resultado = 0;
+
+    if (a.bloco_inicio < b.bloco_inicio) {
+        resultado = -1;
+    } else if (a.bloco_inicio > b.bloco_inicio) {
+        resultado = 1;
     }
+
+    return resultado;
 }
 
-void inicializarArvore(Arvore45Memoria *arvore, long long totalBlocos) {
-    arvore->inicio = NULL;
-    arvore->fim = NULL;
-    arvore->quantidadeNos = 0;
-    arvore->totalBlocos = totalBlocos;
-    arvore->ultimoEndereco = (totalBlocos * TAM_BLOCO) - 1;
+/*
+    Divide um nó que ficou com 5 chaves.
+    A chave do meio sobe para o pai.
+*/
+void dividir_no(No45 *no, RegistroMemoria *promovido, No45 **novo_direito) {
+    int meio = 2;
+
+    No45 *direito = criar_no(no->folha);
+
+    *promovido = no->chaves[meio];
+
+    direito->quantidade = 2;
+    direito->chaves[0] = no->chaves[3];
+    direito->chaves[1] = no->chaves[4];
+
+    if (!no->folha) {
+        direito->filhos[0] = no->filhos[3];
+        direito->filhos[1] = no->filhos[4];
+        direito->filhos[2] = no->filhos[5];
+
+        no->filhos[3] = NULL;
+        no->filhos[4] = NULL;
+        no->filhos[5] = NULL;
+    }
+
+    no->quantidade = 2;
+    *novo_direito = direito;
 }
 
-void cadastrarArvore(Arvore45Memoria *arvore) {
-    char caractereSituacao;
-    Situacao situacaoAtual;
-    long long enderecoInicial;
-    long long enderecoFinal;
-    long long proximoEnderecoInicial;
-    int terminou;
-    NoMemoria *novo;
+/*
+    Insere recursivamente na Árvore 4-5.
+*/
+int inserir_recursivo(No45 *no,
+                      RegistroMemoria registro,
+                      RegistroMemoria *promovido,
+                      No45 **novo_direito) {
+    int houve_promocao = 0;
+    int posicao;
+    int i;
 
-    terminou = 0;
+    if (no->folha) {
+        i = no->quantidade - 1;
 
-    printf("\n=== CADASTRO DA MEMORIA ===\n");
-    printf("Ultimo endereco da memoria: %lld\n", arvore->ultimoEndereco);
+        while (i >= 0 && comparar_registro(registro, no->chaves[i]) < 0) {
+            no->chaves[i + 1] = no->chaves[i];
+            i--;
+        }
 
-    printf("Informe a situacao do primeiro no [L/O]: ");
-    scanf(" %c", &caractereSituacao);
+        no->chaves[i + 1] = registro;
+        no->quantidade++;
 
-    if (caractereSituacao == 'L' || caractereSituacao == 'l') {
-        situacaoAtual = LIVRE;
+        if (no->quantidade > MAX_CHAVES) {
+            dividir_no(no, promovido, novo_direito);
+            houve_promocao = 1;
+        }
     } else {
-        situacaoAtual = OCUPADO;
-    }
+        i = no->quantidade - 1;
 
-    printf("Informe o endereco inicial do primeiro no: ");
-    scanf("%lld", &enderecoInicial);
-
-    printf("Informe o endereco final do primeiro no: ");
-    scanf("%lld", &enderecoFinal);
-
-    novo = criarNo(situacaoAtual, enderecoInicial, enderecoFinal);
-    inserirNoFim(arvore, novo);
-
-    proximoEnderecoInicial = enderecoFinal + 1;
-
-    if (enderecoFinal >= arvore->ultimoEndereco) {
-        terminou = 1;
-    }
-
-    while (terminou == 0) {
-        situacaoAtual = alternarSituacao(situacaoAtual);
-
-        printf("\nProximo no sera automaticamente: %c\n", situacaoAtual);
-        printf("Endereco inicial automatico: %lld\n", proximoEnderecoInicial);
-        printf("Informe o endereco final do no: ");
-        scanf("%lld", &enderecoFinal);
-
-        if (enderecoFinal > arvore->ultimoEndereco) {
-            enderecoFinal = arvore->ultimoEndereco;
+        while (i >= 0 && comparar_registro(registro, no->chaves[i]) < 0) {
+            i--;
         }
 
-        novo = criarNo(situacaoAtual, proximoEnderecoInicial, enderecoFinal);
-        inserirNoFim(arvore, novo);
+        posicao = i + 1;
 
-        proximoEnderecoInicial = enderecoFinal + 1;
+        RegistroMemoria promovido_filho;
+        No45 *novo_filho_direito = NULL;
 
-        if (enderecoFinal >= arvore->ultimoEndereco) {
-            terminou = 1;
+        int filho_promoveu = inserir_recursivo(no->filhos[posicao],
+                                               registro,
+                                               &promovido_filho,
+                                               &novo_filho_direito);
+
+        if (filho_promoveu) {
+            for (i = no->quantidade - 1; i >= posicao; i--) {
+                no->chaves[i + 1] = no->chaves[i];
+            }
+
+            for (i = no->quantidade; i >= posicao + 1; i--) {
+                no->filhos[i + 1] = no->filhos[i];
+            }
+
+            no->chaves[posicao] = promovido_filho;
+            no->filhos[posicao + 1] = novo_filho_direito;
+            no->quantidade++;
+
+            if (no->quantidade > MAX_CHAVES) {
+                dividir_no(no, promovido, novo_direito);
+                houve_promocao = 1;
+            }
+        }
+    }
+
+    return houve_promocao;
+}
+
+/*
+    Insere um registro na Árvore 4-5.
+*/
+void inserir_arvore45(No45 **raiz, RegistroMemoria registro) {
+    if (*raiz == NULL) {
+        *raiz = criar_no(1);
+        (*raiz)->chaves[0] = registro;
+        (*raiz)->quantidade = 1;
+    } else {
+        RegistroMemoria promovido;
+        No45 *novo_direito = NULL;
+
+        int houve_promocao = inserir_recursivo(*raiz,
+                                               registro,
+                                               &promovido,
+                                               &novo_direito);
+
+        if (houve_promocao) {
+            No45 *nova_raiz = criar_no(0);
+
+            nova_raiz->chaves[0] = promovido;
+            nova_raiz->filhos[0] = *raiz;
+            nova_raiz->filhos[1] = novo_direito;
+            nova_raiz->quantidade = 1;
+
+            *raiz = nova_raiz;
         }
     }
 }
 
-void imprimirArvore(Arvore45Memoria *arvore) {
-    NoMemoria *atual;
-    int contador;
+/*
+    Letra A:
+    Cadastra os nós da memória.
+*/
+void cadastrar_memoria(No45 **raiz) {
+    long long ultimo_endereco_memoria;
+    long long endereco_inicio;
+    long long endereco_fim;
+    char situacao;
+    int cadastro_finalizado = 0;
 
-    atual = arvore->inicio;
-    contador = 1;
-
-    printf("\n=== ESTADO ATUAL DA MEMORIA ===\n");
-
-    while (atual != NULL) {
-        printf("\nNo %d\n", contador);
-        printf("Situacao: %c\n", atual->situacao);
-        printf("Bloco inicial: %d\n", atual->blocoInicial);
-        printf("Bloco final: %d\n", atual->blocoFinal);
-        printf("Endereco inicial: %lld\n", atual->enderecoInicial);
-        printf("Endereco final: %lld\n", atual->enderecoFinal);
-
-        atual = atual->proximo;
-        contador++;
+    if (*raiz != NULL) {
+        liberar_arvore(*raiz);
+        *raiz = NULL;
     }
 
-    printf("\nQuantidade de nos: %d\n", arvore->quantidadeNos);
+    ultimo_endereco_memoria = ler_endereco("Informe o ultimo endereco da memoria: ");
+    situacao = ler_situacao();
+
+    do {
+        endereco_inicio = ler_endereco("Informe o endereco inicial do primeiro no: ");
+
+        if (endereco_inicio > ultimo_endereco_memoria) {
+            printf("O endereco inicial nao pode ser maior que o ultimo endereco da memoria.\n");
+        }
+
+    } while (endereco_inicio > ultimo_endereco_memoria);
+
+    do {
+        endereco_fim = ler_endereco("Informe o endereco final do primeiro no: ");
+
+        if (endereco_fim < endereco_inicio) {
+            printf("O endereco final nao pode ser menor que o endereco inicial.\n");
+        }
+
+        if (endereco_fim > ultimo_endereco_memoria) {
+            printf("O endereco final nao pode passar do ultimo endereco da memoria.\n");
+        }
+
+    } while (endereco_fim < endereco_inicio || endereco_fim > ultimo_endereco_memoria);
+
+    RegistroMemoria registro = criar_registro(situacao, endereco_inicio, endereco_fim);
+    inserir_arvore45(raiz, registro);
+
+    if (endereco_fim == ultimo_endereco_memoria) {
+        cadastro_finalizado = 1;
+    }
+
+    while (!cadastro_finalizado) {
+        situacao = alternar_situacao(situacao);
+        endereco_inicio = endereco_fim + 1;
+
+        printf("\nProximo no sera: %s\n", situacao == 'L' ? "LIVRE" : "OCUPADO");
+        printf("Endereco inicial calculado: %lld\n", endereco_inicio);
+
+        do {
+            endereco_fim = ler_endereco("Informe o endereco final do no: ");
+
+            if (endereco_fim < endereco_inicio) {
+                printf("O endereco final nao pode ser menor que o endereco inicial calculado.\n");
+            }
+
+            if (endereco_fim > ultimo_endereco_memoria) {
+                printf("O endereco final nao pode passar do ultimo endereco da memoria.\n");
+            }
+
+        } while (endereco_fim < endereco_inicio || endereco_fim > ultimo_endereco_memoria);
+
+        registro = criar_registro(situacao, endereco_inicio, endereco_fim);
+        inserir_arvore45(raiz, registro);
+
+        if (endereco_fim == ultimo_endereco_memoria) {
+            cadastro_finalizado = 1;
+        }
+    }
+
+    printf("\nCadastro da memoria finalizado com sucesso.\n");
 }
 
-void destruirArvore(Arvore45Memoria *arvore) {
-    NoMemoria *atual;
-    NoMemoria *proximo;
+/*
+    Imprime um único registro de memória.
+*/
+void imprimir_registro(RegistroMemoria registro) {
+    printf("[%c] Blocos %lld ate %lld | Enderecos %lld ate %lld\n",
+           registro.situacao,
+           registro.bloco_inicio,
+           registro.bloco_fim,
+           registro.endereco_inicio,
+           registro.endereco_fim);
+}
 
-    atual = arvore->inicio;
+/*
+    Imprime a árvore em ordem crescente.
+*/
+void imprimir_arvore(No45 *raiz) {
+    if (raiz != NULL) {
+        for (int i = 0; i < raiz->quantidade; i++) {
+            imprimir_arvore(raiz->filhos[i]);
+            imprimir_registro(raiz->chaves[i]);
+        }
 
-    while (atual != NULL) {
-        proximo = atual->proximo;
-        free(atual);
-        atual = proximo;
+        imprimir_arvore(raiz->filhos[raiz->quantidade]);
     }
+}
 
-    arvore->inicio = NULL;
-    arvore->fim = NULL;
-    arvore->quantidadeNos = 0;
+/*
+    Libera todos os nós da árvore.
+*/
+void liberar_arvore(No45 *raiz) {
+    if (raiz != NULL) {
+        for (int i = 0; i <= raiz->quantidade; i++) {
+            liberar_arvore(raiz->filhos[i]);
+        }
+
+        free(raiz);
+    }
 }
 
 
-// =====================================================
-// === FUNÇÕES DA LETRA B - ALOCAÇÃO DE MEMÓRIA ========
-// =====================================================
 
-static int quantidadeBlocosDoNoB(NoMemoria *no) {
-    int quantidade;
+/*
+    Letra B:
+    Aloca um bloco de memória.
+*/
 
-    quantidade = 0;
+long long quantidade_blocos_registro(RegistroMemoria registro) {
+    return registro.bloco_fim - registro.bloco_inicio + 1;
+}
 
-    if (no != NULL) {
-        quantidade = no->blocoFinal - no->blocoInicial + 1;
-    }
+RegistroMemoria criar_registro_por_blocos(char situacao,
+                                           long long bloco_inicio,
+                                           long long bloco_fim) {
+    RegistroMemoria registro;
+
+    registro.situacao = situacao;
+    registro.bloco_inicio = bloco_inicio;
+    registro.bloco_fim = bloco_fim;
+    registro.endereco_inicio = bloco_inicio * TAM_BLOCO;
+    registro.endereco_fim = ((bloco_fim + 1) * TAM_BLOCO) - 1;
+
+    return registro;
+}
+
+long long ler_quantidade_blocos_alocacao() {
+    long long quantidade;
+    int valido = 0;
+
+    do {
+        printf("Informe a quantidade de blocos que deseja alocar: ");
+
+        if (scanf("%lld", &quantidade) == 1 && quantidade > 0) {
+            valido = 1;
+        } else {
+            printf("Quantidade invalida. Digite um valor maior que zero.\n");
+            limpar_buffer();
+        }
+
+    } while (!valido);
+
+    limpar_buffer();
 
     return quantidade;
 }
 
-static void removerNoB(Arvore45Memoria *arvore, NoMemoria *no) {
-    if (no != NULL) {
-        if (no->anterior != NULL) {
-            no->anterior->proximo = no->proximo;
-        } else {
-            arvore->inicio = no->proximo;
+int buscar_livre_suficiente(No45 *raiz,
+                            long long quantidade,
+                            RegistroMemoria *encontrado) {
+    int achou = 0;
+    int i = 0;
+
+    if (raiz != NULL) {
+        while (i < raiz->quantidade && !achou) {
+            achou = buscar_livre_suficiente(raiz->filhos[i],
+                                            quantidade,
+                                            encontrado);
+
+            if (!achou &&
+                raiz->chaves[i].situacao == 'L' &&
+                quantidade_blocos_registro(raiz->chaves[i]) >= quantidade) {
+                *encontrado = raiz->chaves[i];
+                achou = 1;
+            }
+
+            i++;
         }
 
-        if (no->proximo != NULL) {
-            no->proximo->anterior = no->anterior;
-        } else {
-            arvore->fim = no->anterior;
+        if (!achou) {
+            achou = buscar_livre_suficiente(raiz->filhos[raiz->quantidade],
+                                            quantidade,
+                                            encontrado);
+        }
+    }
+
+    return achou;
+}
+
+int buscar_anterior(No45 *raiz,
+                    long long bloco_inicio,
+                    RegistroMemoria *anterior) {
+    int achou = 0;
+
+    if (raiz != NULL) {
+        for (int i = 0; i < raiz->quantidade; i++) {
+            if (raiz->chaves[i].bloco_inicio < bloco_inicio) {
+                if (!achou || raiz->chaves[i].bloco_inicio > anterior->bloco_inicio) {
+                    *anterior = raiz->chaves[i];
+                    achou = 1;
+                }
+            }
+
+            if (buscar_anterior(raiz->filhos[i], bloco_inicio, anterior)) {
+                achou = 1;
+            }
         }
 
-        free(no);
-        arvore->quantidadeNos--;
+        if (buscar_anterior(raiz->filhos[raiz->quantidade],
+                            bloco_inicio,
+                            anterior)) {
+            achou = 1;
+        }
+    }
+
+    return achou;
+}
+
+int buscar_posterior(No45 *raiz,
+                     long long bloco_inicio,
+                     RegistroMemoria *posterior) {
+    int achou = 0;
+
+    if (raiz != NULL) {
+        for (int i = 0; i < raiz->quantidade; i++) {
+            if (raiz->chaves[i].bloco_inicio > bloco_inicio) {
+                if (!achou || raiz->chaves[i].bloco_inicio < posterior->bloco_inicio) {
+                    *posterior = raiz->chaves[i];
+                    achou = 1;
+                }
+            }
+
+            if (buscar_posterior(raiz->filhos[i], bloco_inicio, posterior)) {
+                achou = 1;
+            }
+        }
+
+        if (buscar_posterior(raiz->filhos[raiz->quantidade],
+                             bloco_inicio,
+                             posterior)) {
+            achou = 1;
+        }
+    }
+
+    return achou;
+}
+
+void remover_chave_do_no(No45 *no, int posicao) {
+    for (int i = posicao; i < no->quantidade - 1; i++) {
+        no->chaves[i] = no->chaves[i + 1];
+    }
+
+    no->quantidade--;
+}
+
+RegistroMemoria maior_registro(No45 *raiz) {
+    No45 *atual = raiz;
+
+    while (!atual->folha) {
+        atual = atual->filhos[atual->quantidade];
+    }
+
+    return atual->chaves[atual->quantidade - 1];
+}
+
+void emprestar_da_esquerda(No45 *pai, int posicao) {
+    No45 *filho = pai->filhos[posicao];
+    No45 *irmao = pai->filhos[posicao - 1];
+
+    for (int i = filho->quantidade; i > 0; i--) {
+        filho->chaves[i] = filho->chaves[i - 1];
+    }
+
+    if (!filho->folha) {
+        for (int i = filho->quantidade + 1; i > 0; i--) {
+            filho->filhos[i] = filho->filhos[i - 1];
+        }
+
+        filho->filhos[0] = irmao->filhos[irmao->quantidade];
+        irmao->filhos[irmao->quantidade] = NULL;
+    }
+
+    filho->chaves[0] = pai->chaves[posicao - 1];
+    pai->chaves[posicao - 1] = irmao->chaves[irmao->quantidade - 1];
+
+    filho->quantidade++;
+    irmao->quantidade--;
+}
+
+void emprestar_da_direita(No45 *pai, int posicao) {
+    No45 *filho = pai->filhos[posicao];
+    No45 *irmao = pai->filhos[posicao + 1];
+
+    filho->chaves[filho->quantidade] = pai->chaves[posicao];
+
+    if (!filho->folha) {
+        filho->filhos[filho->quantidade + 1] = irmao->filhos[0];
+    }
+
+    pai->chaves[posicao] = irmao->chaves[0];
+
+    for (int i = 0; i < irmao->quantidade - 1; i++) {
+        irmao->chaves[i] = irmao->chaves[i + 1];
+    }
+
+    if (!irmao->folha) {
+        for (int i = 0; i < irmao->quantidade; i++) {
+            irmao->filhos[i] = irmao->filhos[i + 1];
+        }
+
+        irmao->filhos[irmao->quantidade] = NULL;
+    }
+
+    filho->quantidade++;
+    irmao->quantidade--;
+}
+
+void unir_com_direita(No45 *pai, int posicao) {
+    No45 *esquerdo = pai->filhos[posicao];
+    No45 *direito = pai->filhos[posicao + 1];
+
+    int posicao_insercao = esquerdo->quantidade;
+
+    esquerdo->chaves[posicao_insercao] = pai->chaves[posicao];
+    esquerdo->quantidade++;
+
+    for (int i = 0; i < direito->quantidade; i++) {
+        esquerdo->chaves[esquerdo->quantidade] = direito->chaves[i];
+        esquerdo->quantidade++;
+    }
+
+    if (!direito->folha) {
+        for (int i = 0; i <= direito->quantidade; i++) {
+            esquerdo->filhos[posicao_insercao + 1 + i] = direito->filhos[i];
+        }
+    }
+
+    for (int i = posicao; i < pai->quantidade - 1; i++) {
+        pai->chaves[i] = pai->chaves[i + 1];
+    }
+
+    for (int i = posicao + 1; i < pai->quantidade; i++) {
+        pai->filhos[i] = pai->filhos[i + 1];
+    }
+
+    pai->filhos[pai->quantidade] = NULL;
+    pai->quantidade--;
+
+    free(direito);
+}
+
+void corrigir_subocupacao(No45 *pai, int posicao) {
+    No45 *filho = pai->filhos[posicao];
+
+    if (filho != NULL && filho->quantidade < MIN_CHAVES) {
+        if (posicao > 0 && pai->filhos[posicao - 1]->quantidade > MIN_CHAVES) {
+            emprestar_da_esquerda(pai, posicao);
+        } else if (posicao < pai->quantidade &&
+                   pai->filhos[posicao + 1]->quantidade > MIN_CHAVES) {
+            emprestar_da_direita(pai, posicao);
+        } else if (posicao < pai->quantidade) {
+            unir_com_direita(pai, posicao);
+        } else {
+            unir_com_direita(pai, posicao - 1);
+        }
     }
 }
 
-static void inserirDepoisB(Arvore45Memoria *arvore, NoMemoria *referencia, NoMemoria *novo) {
-    if (referencia != NULL && novo != NULL) {
-        novo->anterior = referencia;
-        novo->proximo = referencia->proximo;
+void remover_recursivo_45(No45 *no, long long bloco_inicio) {
+    int posicao = 0;
 
-        if (referencia->proximo != NULL) {
-            referencia->proximo->anterior = novo;
+    while (posicao < no->quantidade &&
+           bloco_inicio > no->chaves[posicao].bloco_inicio) {
+        posicao++;
+    }
+
+    if (posicao < no->quantidade &&
+        bloco_inicio == no->chaves[posicao].bloco_inicio) {
+
+        if (no->folha) {
+            remover_chave_do_no(no, posicao);
         } else {
-            arvore->fim = novo;
+            RegistroMemoria predecessor = maior_registro(no->filhos[posicao]);
+
+            no->chaves[posicao] = predecessor;
+
+            remover_recursivo_45(no->filhos[posicao], predecessor.bloco_inicio);
+            corrigir_subocupacao(no, posicao);
         }
 
-        referencia->proximo = novo;
-        arvore->quantidadeNos++;
+    } else if (!no->folha) {
+        remover_recursivo_45(no->filhos[posicao], bloco_inicio);
+        corrigir_subocupacao(no, posicao);
     }
 }
 
-static void concatenarOcupadosB(Arvore45Memoria *arvore, NoMemoria *no) {
-    NoMemoria *base;
-    NoMemoria *vizinho;
+void remover_arvore45(No45 **raiz, long long bloco_inicio) {
+    if (*raiz != NULL) {
+        remover_recursivo_45(*raiz, bloco_inicio);
 
-    base = no;
+        if ((*raiz)->quantidade == 0 && !(*raiz)->folha) {
+            No45 *antiga = *raiz;
+            *raiz = (*raiz)->filhos[0];
+            free(antiga);
+        }
 
-    /*
-        Se o no alocado ficou ao lado de outro no ocupado à esquerda,
-        os dois representam uma região contínua ocupada.
-        Então o no da esquerda absorve o no atual.
-    */
-    if (base != NULL && base->anterior != NULL && base->anterior->situacao == OCUPADO) {
-        vizinho = base->anterior;
-
-        vizinho->blocoFinal = base->blocoFinal;
-        vizinho->enderecoFinal = base->enderecoFinal;
-
-        removerNoB(arvore, base);
-        base = vizinho;
-    }
-
-    /*
-        Depois da possível fusão com a esquerda, verifica a direita.
-        Se o próximo também for ocupado, ele é absorvido pelo no base.
-    */
-    if (base != NULL && base->proximo != NULL && base->proximo->situacao == OCUPADO) {
-        vizinho = base->proximo;
-
-        base->blocoFinal = vizinho->blocoFinal;
-        base->enderecoFinal = vizinho->enderecoFinal;
-
-        removerNoB(arvore, vizinho);
+        if (*raiz != NULL && (*raiz)->quantidade == 0 && (*raiz)->folha) {
+            free(*raiz);
+            *raiz = NULL;
+        }
     }
 }
 
-void alocarMemoria(Arvore45Memoria *arvore, int quantidadeBlocos) {
-    NoMemoria *atual;
-    NoMemoria *escolhido;
-    NoMemoria *restanteLivre;
-    int encontrou;
-    int blocosDisponiveis;
-    int blocoInicialAlocado;
-    int blocoFinalAlocado;
-    int blocoInicialRestante;
-    int blocoFinalRestante;
-
-    atual = arvore->inicio;
-    escolhido = NULL;
-    encontrou = 0;
-
-    /*
-        Busca o primeiro no livre que tenha quantidade suficiente
-        de blocos para atender à solicitação.
-    */
-    while (atual != NULL && encontrou == 0) {
-        if (atual->situacao == LIVRE && quantidadeBlocosDoNoB(atual) >= quantidadeBlocos) {
-            escolhido = atual;
-            encontrou = 1;
-        } else {
-            atual = atual->proximo;
-        }
-    }
-
-    if (escolhido != NULL) {
-        blocosDisponiveis = quantidadeBlocosDoNoB(escolhido);
-
-        printf("\nNo encontrado para alocacao:\n");
-        printf("Blocos: %d ate %d\n", escolhido->blocoInicial, escolhido->blocoFinal);
-        printf("Enderecos: %lld ate %lld\n", escolhido->enderecoInicial, escolhido->enderecoFinal);
-
-        if (blocosDisponiveis == quantidadeBlocos) {
-            /*
-                Caso exato:
-                todo o no livre passa a ser ocupado.
-            */
-            escolhido->situacao = OCUPADO;
-
-            /*
-                Depois da mudança de estado, pode ocorrer:
-                OCUPADO + OCUPADO.
-                Por isso é necessário concatenar.
-            */
-            concatenarOcupadosB(arvore, escolhido);
-        } else {
-            /*
-                Caso maior que o necessário:
-                o no livre será dividido em duas partes:
-
-                1) Parte inicial: vira OCUPADA.
-                2) Parte restante: continua LIVRE.
-            */
-            blocoInicialAlocado = escolhido->blocoInicial;
-            blocoFinalAlocado = escolhido->blocoInicial + quantidadeBlocos - 1;
-
-            blocoInicialRestante = blocoFinalAlocado + 1;
-            blocoFinalRestante = escolhido->blocoFinal;
-
-            escolhido->situacao = OCUPADO;
-            atualizarNoPorBlocos(escolhido, blocoInicialAlocado, blocoFinalAlocado);
-
-            restanteLivre = criarNo(
-                LIVRE,
-                calcularEnderecoInicial(blocoInicialRestante),
-                calcularEnderecoFinal(blocoFinalRestante)
-            );
-
-            inserirDepoisB(arvore, escolhido, restanteLivre);
-
-            /*
-                A parte ocupada pode encostar em outro no ocupado
-                que já existia antes dela.
-            */
-            concatenarOcupadosB(arvore, escolhido);
-        }
-
-        printf("\nAlocacao realizada com sucesso.\n");
+void alocar_memoria(No45 **raiz) {
+    if (*raiz == NULL) {
+        printf("Nenhuma memoria cadastrada.\n");
     } else {
-        printf("\nNao existe no livre suficiente para essa alocacao.\n");
-    }
-}
+        long long quantidade_solicitada = ler_quantidade_blocos_alocacao();
 
+        RegistroMemoria livre;
+        int achou_livre = buscar_livre_suficiente(*raiz,
+                                                  quantidade_solicitada,
+                                                  &livre);
 
-// =====================================================
-// === FUNÇÕES DA LETRA C - LIBERAÇÃO DE MEMÓRIA =======
-// =====================================================
-
-static void removerNoC(Arvore45Memoria *arvore, NoMemoria *no) {
-    if (no != NULL) {
-        if (no->anterior != NULL) {
-            no->anterior->proximo = no->proximo;
+        if (!achou_livre) {
+            printf("\nNao existe no livre com blocos suficientes.\n");
         } else {
-            arvore->inicio = no->proximo;
-        }
+            long long bloco_inicio_alocado = livre.bloco_inicio;
+            long long bloco_fim_alocado = livre.bloco_inicio + quantidade_solicitada - 1;
 
-        if (no->proximo != NULL) {
-            no->proximo->anterior = no->anterior;
-        } else {
-            arvore->fim = no->anterior;
-        }
+            RegistroMemoria anterior;
+            RegistroMemoria posterior;
 
-        free(no);
-        arvore->quantidadeNos--;
-    }
-}
+            int tem_anterior = buscar_anterior(*raiz, livre.bloco_inicio, &anterior);
+            int tem_posterior = buscar_posterior(*raiz, livre.bloco_inicio, &posterior);
 
-static void inserirDepoisC(Arvore45Memoria *arvore, NoMemoria *referencia, NoMemoria *novo) {
-    if (referencia != NULL && novo != NULL) {
-        novo->anterior = referencia;
-        novo->proximo = referencia->proximo;
+            int juntar_anterior = 0;
+            int juntar_posterior = 0;
 
-        if (referencia->proximo != NULL) {
-            referencia->proximo->anterior = novo;
-        } else {
-            arvore->fim = novo;
-        }
+            if (tem_anterior &&
+                anterior.situacao == 'O' &&
+                anterior.bloco_fim + 1 == livre.bloco_inicio) {
+                juntar_anterior = 1;
+            }
 
-        referencia->proximo = novo;
-        arvore->quantidadeNos++;
-    }
-}
+            if (bloco_fim_alocado == livre.bloco_fim &&
+                tem_posterior &&
+                posterior.situacao == 'O' &&
+                livre.bloco_fim + 1 == posterior.bloco_inicio) {
+                juntar_posterior = 1;
+            }
 
-static void concatenarLivresC(Arvore45Memoria *arvore, NoMemoria *no) {
-    NoMemoria *base;
-    NoMemoria *vizinho;
+            printf("\nNo livre escolhido para alocacao:\n");
+            imprimir_registro(livre);
 
-    base = no;
+            remover_arvore45(raiz, livre.bloco_inicio);
 
-    /*
-        Se a região liberada ficou ao lado de um no livre à esquerda,
-        os dois nós são unidos em um único intervalo livre.
-    */
-    if (base != NULL && base->anterior != NULL && base->anterior->situacao == LIVRE) {
-        vizinho = base->anterior;
+            if (juntar_anterior) {
+                remover_arvore45(raiz, anterior.bloco_inicio);
+                bloco_inicio_alocado = anterior.bloco_inicio;
+            }
 
-        vizinho->blocoFinal = base->blocoFinal;
-        vizinho->enderecoFinal = base->enderecoFinal;
+            if (juntar_posterior) {
+                remover_arvore45(raiz, posterior.bloco_inicio);
+                bloco_fim_alocado = posterior.bloco_fim;
+            }
 
-        removerNoC(arvore, base);
-        base = vizinho;
-    }
+            RegistroMemoria ocupado = criar_registro_por_blocos('O',
+                                                                bloco_inicio_alocado,
+                                                                bloco_fim_alocado);
 
-    /*
-        Após tratar a esquerda, verifica a direita.
-        Se o próximo no também for livre, ele é absorvido.
-    */
-    if (base != NULL && base->proximo != NULL && base->proximo->situacao == LIVRE) {
-        vizinho = base->proximo;
+            inserir_arvore45(raiz, ocupado);
 
-        base->blocoFinal = vizinho->blocoFinal;
-        base->enderecoFinal = vizinho->enderecoFinal;
+            if (bloco_fim_alocado < livre.bloco_fim) {
+                RegistroMemoria sobra_livre = criar_registro_por_blocos('L',
+                                                                        bloco_fim_alocado + 1,
+                                                                        livre.bloco_fim);
 
-        removerNoC(arvore, vizinho);
-    }
-}
+                inserir_arvore45(raiz, sobra_livre);
+            }
 
-void liberarMemoriaPorBlocos(Arvore45Memoria *arvore, int blocoInicial, int blocoFinal) {
-    NoMemoria *atual;
-    NoMemoria *escolhido;
-    NoMemoria *livre;
-    NoMemoria *ocupadoDireita;
-    int encontrou;
-
-    atual = arvore->inicio;
-    escolhido = NULL;
-    encontrou = 0;
-
-    /*
-        Procura um no ocupado que contenha completamente
-        o intervalo de blocos que será liberado.
-    */
-    while (atual != NULL && encontrou == 0) {
-        if (
-            atual->situacao == OCUPADO &&
-            blocoInicial >= atual->blocoInicial &&
-            blocoFinal <= atual->blocoFinal
-        ) {
-            escolhido = atual;
-            encontrou = 1;
-        } else {
-            atual = atual->proximo;
+            printf("\nMemoria alocada com sucesso.\n");
+            printf("Trecho ocupado apos alocacao:\n");
+            imprimir_registro(ocupado);
         }
     }
-
-    if (escolhido != NULL) {
-        if (blocoInicial == escolhido->blocoInicial && blocoFinal == escolhido->blocoFinal) {
-            /*
-                Caso 1:
-                o intervalo liberado é exatamente o no inteiro.
-            */
-            escolhido->situacao = LIVRE;
-            concatenarLivresC(arvore, escolhido);
-        } else if (blocoInicial == escolhido->blocoInicial) {
-            /*
-                Caso 2:
-                libera apenas o começo do no ocupado.
-
-                O no original vira LIVRE no começo.
-                A parte final continua OCUPADA em um novo no.
-            */
-            livre = escolhido;
-
-            atualizarNoPorBlocos(livre, blocoInicial, blocoFinal);
-            livre->situacao = LIVRE;
-
-            ocupadoDireita = criarNo(
-                OCUPADO,
-                calcularEnderecoInicial(blocoFinal + 1),
-                calcularEnderecoFinal(escolhido->blocoFinal)
-            );
-
-            inserirDepoisC(arvore, livre, ocupadoDireita);
-            concatenarLivresC(arvore, livre);
-        } else if (blocoFinal == escolhido->blocoFinal) {
-            /*
-                Caso 3:
-                libera apenas o final do no ocupado.
-
-                O no original permanece OCUPADO no início.
-                Um novo no LIVRE é criado após ele.
-            */
-            atualizarNoPorBlocos(escolhido, escolhido->blocoInicial, blocoInicial - 1);
-
-            livre = criarNo(
-                LIVRE,
-                calcularEnderecoInicial(blocoInicial),
-                calcularEnderecoFinal(blocoFinal)
-            );
-
-            inserirDepoisC(arvore, escolhido, livre);
-            concatenarLivresC(arvore, livre);
-        } else {
-            /*
-                Caso 4:
-                libera uma parte no meio do no ocupado.
-
-                O no ocupado é dividido em três partes:
-
-                1) Ocupado à esquerda.
-                2) Livre no meio.
-                3) Ocupado à direita.
-            */
-            int blocoFinalOriginal;
-
-            blocoFinalOriginal = escolhido->blocoFinal;
-
-            atualizarNoPorBlocos(escolhido, escolhido->blocoInicial, blocoInicial - 1);
-
-            livre = criarNo(
-                LIVRE,
-                calcularEnderecoInicial(blocoInicial),
-                calcularEnderecoFinal(blocoFinal)
-            );
-
-            ocupadoDireita = criarNo(
-                OCUPADO,
-                calcularEnderecoInicial(blocoFinal + 1),
-                calcularEnderecoFinal(blocoFinalOriginal)
-            );
-
-            inserirDepoisC(arvore, escolhido, livre);
-            inserirDepoisC(arvore, livre, ocupadoDireita);
-            concatenarLivresC(arvore, livre);
-        }
-
-        printf("\nLiberacao realizada com sucesso.\n");
-    } else {
-        printf("\nNao existe no ocupado contendo completamente esse intervalo.\n");
-    }
-}
-
-void liberarMemoriaPorEnderecos(Arvore45Memoria *arvore, long long enderecoInicial, long long enderecoFinal) {
-    int blocoInicial;
-    int blocoFinal;
-
-    blocoInicial = calcularBlocoInicial(enderecoInicial);
-    blocoFinal = calcularBlocoFinal(enderecoFinal);
-
-    liberarMemoriaPorBlocos(arvore, blocoInicial, blocoFinal);
 }
