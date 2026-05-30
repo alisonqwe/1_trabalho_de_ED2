@@ -551,7 +551,7 @@ void imprimir_matricula_nome_alunos_curso_ano(Nobase *alunos, int cod_curso,
       printf("Nome : %s \n", alunos->dado.info_aluno.nome);
     }
 
-   imprimir_matricula_nome_alunos_curso_ano(alunos->esq, cod_curso,ano_ingresso);
+   imprimir_matricula_nome_alunos_curso_ano(alunos->dir, cod_curso,ano_ingresso);
   }
 }
 
