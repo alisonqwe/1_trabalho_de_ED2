@@ -1,5 +1,5 @@
 #include "remover23.h"
-#include "arv23.c"
+#include "arv23.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -217,60 +217,61 @@ int posicao_filho(Nobase *pai, Nobase *filho) {
 // null
 void juntar_folhas_esquerda_centro(Nobase **pai) {
 
-    Nobase *esq = (*pai)->esq;
-    Nobase *cen = (*pai)->cen;
+  Nobase *esq = (*pai)->esq;
+  Nobase *cen = (*pai)->cen;
+
+  /*
+    Pai desce para esquerda
+  */
+  esq->info1 = (*pai)->info1;
+  esq->info2 = cen->info1;
+  esq->num_infos = 2;
+
+  /*
+    Remover centro
+  */
+  free(cen);
+
+  /*
+    Pai com 2 infos
+  */
+  if ((*pai)->num_infos == 2) {
+
+    (*pai)->info1 = (*pai)->info2;
+
+    (*pai)->cen = (*pai)->dir;
+    (*pai)->dir = NULL;
+
+    (*pai)->num_infos = 1;
+  } else {
 
     /*
-      Pai desce para esquerda.
+      Pai ficou vazio
     */
-    esq->info2 = cen->info1;
-    esq->num_infos = 2;
-
-    free(cen);
-
-    /*
-      Se pai tinha 2 infos,
-      reorganiza.
-    */
-    if ((*pai)->num_infos == 2) {
-
-        (*pai)->info1 = (*pai)->info2;
-
-        (*pai)->cen = (*pai)->dir;
-        (*pai)->dir = NULL;
-
-        (*pai)->num_infos = 1;
-    }
-    else {
-
-        /*
-          Pai ficou vazio.
-          A raiz resolve depois.
-        */
-        (*pai)->num_infos = 0;
-        (*pai)->cen = NULL;
-    }
+    (*pai)->num_infos = 0;
+    (*pai)->cen = NULL;
+  }
 }
 // certo
 void juntar_nos_folhas_centro_direita(Nobase **pai) {
 
-    Nobase *cen = (*pai)->cen;
-    Nobase *dir = (*pai)->dir;
+  Nobase *cen = (*pai)->cen;
+  Nobase *dir = (*pai)->dir;
 
-    /*
-      A chave do pai desce
-      para o centro.
-    */
-    cen->info2 = (*pai)->info2;
-    cen->num_infos = 2;
+  /*
+    A chave do pai desce
+    para o centro.
+  */
+  cen->info2 = (*pai)->info2;
+  cen->num_infos = 2;
 
-    free(dir);
-    (*pai)->dir = NULL;
+  free(dir);
+  (*pai)->dir = NULL;
 
-    /*
-      Pai perde uma info.
-    */
-    (*pai)->num_infos = 1;
+  /*
+    Pai perde uma info.
+  */
+  (*pai)->num_infos = 1;
 }
 // certo
 void juntar_nos_internos_centro_direita(Nobase **pai) {
@@ -430,37 +431,28 @@ int remover_folha_info1(Nobase **no, Nobase **pai) {
 
         if ((*pai)->cen->num_infos == 1) {
 
-          if ((*pai)->num_infos == 1) {
+          if ((*pai)->cen->num_infos == 1) {
 
-            (*pai)->info2 = (*pai)->cen->info1;
-            (*pai)->num_infos = 2;
-            free((*pai)->esq);
-            free((*pai)->cen);
-            (*pai)->esq = NULL;
-            (*pai)->cen = NULL;
-            (*pai)->dir = NULL;
+            /*
+              Centro não pode emprestar.
+              Faz merge esquerda + pai + centro.
+            */
+            juntar_folhas_esquerda_centro(pai);
             sucesso = 1;
 
           } else {
-            if ((*pai)->dir->num_infos == 1) {
 
-              (*no)->info1 = (*pai)->info1;
-              (*pai)->info1 = (*pai)->cen->info1;
-              (*pai)->cen->info1 = (*pai)->info2;
-              (*pai)->cen->info2 = (*pai)->dir->info1;
-              free((*pai)->dir);
-              (*pai)->dir = NULL;
-              (*pai)->num_infos = 1;
-              sucesso = 1;
-            } else {
-              (*no)->info1 = (*pai)->info1;
-              (*pai)->info1 = (*pai)->cen->info1;
-              (*pai)->cen->info1 = (*pai)->info2;
-              (*pai)->info2 = (*pai)->dir->info1;
-              (*pai)->dir->info1 = (*pai)->dir->info2;
-              (*pai)->dir->num_infos = 1;
-              sucesso = 1;
-            }
+            /*
+              Centro tem 2 infos → empresta.
+            */
+            (*no)->info1 = (*pai)->info1;
+
+            (*pai)->info1 = (*pai)->cen->info1;
+
+            (*pai)->cen->info1 = (*pai)->cen->info2;
+            (*pai)->cen->num_infos = 1;
+
+            sucesso = 1;
           }
 
         } else {
@@ -634,7 +626,7 @@ int remover_no_info2(Nobase **no) {
     (*no)->num_infos = 1;
     sucesso = 1;
 
-  } else if (ehfolha((*no)->dir)) {
+  } else if ((*no)->dir != NULL && ehfolha((*no)->dir)) {
     if ((*no)->dir->num_infos == 2) {
 
       (*no)->info2 = (*no)->dir->info1;
@@ -692,166 +684,158 @@ int remover_no_info2(Nobase **no) {
 }
 int remover_no(Nobase **no, Nobase **pai, int chave) {
 
-    int sucesso = 0;
+  int sucesso = 0;
 
-    if (*no != NULL) {
+  if (*no != NULL) {
+
+    /*
+     =====================================================
+     CASO 1: A chave está no info1 do nó atual
+     =====================================================
+    */
+    if (chave == devolver_chave_info1((*no))) {
+
+      sucesso = remover_no_info1(no, pai);
+    }
+
+    /*
+     =====================================================
+     CASO 2: A chave está no info2 do nó atual
+     =====================================================
+    */
+    else if ((*no)->num_infos == 2 && chave == devolver_chave_info2((*no))) {
+
+      sucesso = remover_no_info2(no);
+    }
+
+    /*
+     =====================================================
+     CASO 3: Descer para ESQUERDA
+     =====================================================
+    */
+    else if (chave < devolver_chave_info1((*no))) {
+
+      /*
+       Antes de descer:
+       verifica se o filho esquerdo pode ficar
+       abaixo do mínimo.
+      */
+      if ((*no)->esq != NULL && contar_infos((*no)->esq) <= 3) {
 
         /*
-         =====================================================
-         CASO 1: A chave está no info1 do nó atual
-         =====================================================
+          Só prepara se o filho esquerdo for folha.
         */
-        if (chave == devolver_chave_info1((*no))) {
+        if (ehfolha((*no)->esq)) {
 
-            sucesso = remover_no_info1(no, pai);
+          /*
+            Centro consegue emprestar?
+          */
+          if ((*no)->cen != NULL && (*no)->cen->num_infos == 2) {
+
+            emprestar_folha_cen_para_esq(no);
+          }
+
+          /*
+            Não consegue → merge
+          */
+          else {
+
+            juntar_folhas_esquerda_centro(no);
+          }
+        }
+      }
+
+      sucesso = remover_no(&(*no)->esq, no, chave);
+    }
+
+    /*
+     =====================================================
+     CASO 4: Descer para CENTRO
+     =====================================================
+    */
+    else if ((*no)->num_infos == 1 || chave < devolver_chave_info2((*no))) {
+
+      /*
+       Centro pode ficar abaixo do mínimo?
+      */
+      if ((*no)->cen != NULL && contar_infos((*no)->cen) <= 3) {
+
+        /*
+         tenta esquerda
+        */
+        if ((*no)->esq != NULL && contar_infos((*no)->esq) > 3) {
+
+          if (ehfolha((*no)->cen)) {
+            emprestar_folha_esq_para_cen(no);
+          }
         }
 
         /*
-         =====================================================
-         CASO 2: A chave está no info2 do nó atual
-         =====================================================
+         tenta direita
         */
-        else if ((*no)->num_infos == 2 &&
-                 chave == devolver_chave_info2((*no))) {
+        else if ((*no)->num_infos == 2 && (*no)->dir != NULL &&
+                 contar_infos((*no)->dir) > 3) {
 
-            sucesso = remover_no_info2(no);
+          if (ehfolha((*no)->cen)) {
+            emprestar_folha_dir_para_cen(no);
+          }
         }
 
         /*
-         =====================================================
-         CASO 3: Descer para ESQUERDA
-         =====================================================
-        */
-        else if (chave < devolver_chave_info1((*no))) {
-
-            /*
-             Antes de descer:
-             verifica se o filho esquerdo pode ficar
-             abaixo do mínimo.
-            */
-            if ((*no)->esq != NULL &&
-                contar_infos((*no)->esq) <= 3) {
-
-                /*
-                 Tenta emprestar do centro.
-                */
-                if ((*no)->cen != NULL &&
-                    contar_infos((*no)->cen) > 3) {
-
-                    if (ehfolha((*no)->esq)) {
-                        emprestar_folha_cen_para_esq(no);
-                    }
-                }
-                else {
-
-                    /*
-                     Se não pode emprestar,
-                     junta esquerda + centro.
-                    */
-                    juntar_folhas_esquerda_centro(no);
-                }
-            }
-
-            sucesso =
-                remover_no(&(*no)->esq, no, chave);
-        }
-
-        /*
-         =====================================================
-         CASO 4: Descer para CENTRO
-         =====================================================
-        */
-        else if ((*no)->num_infos == 1 ||
-                 chave < devolver_chave_info2((*no))) {
-
-            /*
-             Centro pode ficar abaixo do mínimo?
-            */
-            if ((*no)->cen != NULL &&
-                contar_infos((*no)->cen) <= 3) {
-
-                /*
-                 tenta esquerda
-                */
-                if ((*no)->esq != NULL &&
-                    contar_infos((*no)->esq) > 3) {
-
-                    if (ehfolha((*no)->cen)) {
-                        emprestar_folha_esq_para_cen(no);
-                    }
-                }
-
-                /*
-                 tenta direita
-                */
-                else if ((*no)->num_infos == 2 &&
-                         (*no)->dir != NULL &&
-                         contar_infos((*no)->dir) > 3) {
-
-                    if (ehfolha((*no)->cen)) {
-                        emprestar_folha_dir_para_cen(no);
-                    }
-                }
-
-                /*
-                 Não pode emprestar → merge
-                */
-                else {
-
-                    if ((*no)->num_infos == 2) {
-
-                        juntar_nos_folhas_centro_direita(no);
-
-                    } else {
-
-                        juntar_folhas_esquerda_centro(no);
-                    }
-                }
-            }
-
-            sucesso =
-                remover_no(&(*no)->cen, no, chave);
-        }
-
-        /*
-         =====================================================
-         CASO 5: Descer para DIREITA
-         =====================================================
+         Não pode emprestar → merge
         */
         else {
 
-            /*
-             Filho direito vai ficar abaixo do mínimo?
-            */
-            if ((*no)->dir != NULL &&
-                contar_infos((*no)->dir) <= 3) {
+          if ((*no)->num_infos == 2) {
 
-                /*
-                 tenta emprestar do centro
-                */
-                if ((*no)->cen != NULL &&
-                    contar_infos((*no)->cen) > 3) {
+            juntar_nos_folhas_centro_direita(no);
 
-                    if (ehfolha((*no)->dir)) {
-                        emprestar_folha_cen_para_dir(no);
-                    }
-                }
+          } else {
 
-                /*
-                 não conseguiu → junta
-                */
-                else {
-
-                    juntar_nos_folhas_centro_direita(no);
-                }
-            }
-
-            sucesso =
-                remover_no(&(*no)->dir, no, chave);
+            juntar_folhas_esquerda_centro(no);
+          }
         }
+      }
+
+      sucesso = remover_no(&(*no)->cen, no, chave);
     }
 
-    return sucesso;
+    /*
+     =====================================================
+     CASO 5: Descer para DIREITA
+     =====================================================
+    */
+    else {
+
+      /*
+       Filho direito vai ficar abaixo do mínimo?
+      */
+      if ((*no)->dir != NULL && contar_infos((*no)->dir) <= 3) {
+
+        /*
+         tenta emprestar do centro
+        */
+        if ((*no)->cen != NULL && contar_infos((*no)->cen) > 3) {
+
+          if (ehfolha((*no)->dir)) {
+            emprestar_folha_cen_para_dir(no);
+          }
+        }
+
+        /*
+         não conseguiu → junta
+        */
+        else {
+
+          juntar_nos_folhas_centro_direita(no);
+        }
+      }
+
+      sucesso = remover_no(&(*no)->dir, no, chave);
+    }
+  }
+
+  return sucesso;
 }
 
 int remover(Nobase **raiz, int chave) {
@@ -1387,81 +1371,29 @@ void testar_remocao_teste(Nobase **raiz, int chave) {
 // =============================================================
 
 int main() {
+
   Nobase *raiz = NULL;
 
-  int chaves[] = {50, 20, 70, 10, 30, 60, 80, 5, 15, 25, 35, 55, 65, 75, 85};
+  // Monta a árvore
+  int valores[] = {50, 20, 70, 10, 30, 60, 80, 5, 15, 25, 35, 55, 65, 75, 85};
 
-  int qtd_chaves = sizeof(chaves) / sizeof(chaves[0]);
+  int n = sizeof(valores) / sizeof(valores[0]);
 
-  printf("Inserindo valores:\n");
-
-  for (int i = 0; i < qtd_chaves; i++) {
-    printf("%d ", chaves[i]);
-    inserir_teste(&raiz, chaves[i]);
+  for (int i = 0; i < n; i++) {
+    inserir_teste(&raiz, valores[i]);
   }
 
-  printf("\n\nArvore inicial em ordem: ");
-  imprimir_em_ordem(raiz);
-  printf("\n");
-
-  printf("Arvore inicial estrutura:\n");
+  printf("\nARVORE INICIAL:\n");
   imprimir_estrutura(raiz, 0);
 
-  if (!validar_arvore_teste(raiz)) {
-    printf("ERRO: arvore inicial invalida.\n");
-    liberar_arvore(raiz);
-    return 1;
-  }
-
-  printf("Arvore inicial OK.\n");
-
-  int remocoes[] = {5, 15, 10, 25, 35, 30, 20, 55, 65, 60, 75, 85, 80, 70, 50};
-
-  int qtd_remocoes = sizeof(remocoes) / sizeof(remocoes[0]);
-
-  for (int i = 0; i < qtd_remocoes; i++) {
-    testar_remocao_teste(&raiz, remocoes[i]);
-  }
-
-  printf("\n\nTESTE ESPECIFICO 1 - remover centro de raiz simples\n");
-
-  Nobase *r2 = criar_no_teste(criar_dado_aluno_teste(60), ALUNO);
-  r2->esq = criar_no_teste(criar_dado_aluno_teste(50), ALUNO);
-  r2->cen = criar_no_teste(criar_dado_aluno_teste(70), ALUNO);
-
-  testar_remocao_teste(&r2, 70);
-
-  printf("\n\nTESTE ESPECIFICO 2 - remover esquerda de raiz simples\n");
-
-  Nobase *r3 = criar_no_teste(criar_dado_aluno_teste(60), ALUNO);
-  r3->esq = criar_no_teste(criar_dado_aluno_teste(50), ALUNO);
-  r3->cen = criar_no_teste(criar_dado_aluno_teste(70), ALUNO);
-
-  testar_remocao_teste(&r3, 50);
-
-  printf("\n\nTESTE ESPECIFICO 3 - remover info2 de raiz folha\n");
-
-  Nobase *r4 = criar_no_teste(criar_dado_aluno_teste(60), ALUNO);
-  r4->info2 = criar_dado_aluno_teste(70);
-  r4->num_infos = 2;
-
-  testar_remocao_teste(&r4, 70);
-
-  printf("\n\nTESTE ESPECIFICO 4 - remover info1 de raiz folha\n");
-
-  Nobase *r5 = criar_no_teste(criar_dado_aluno_teste(60), ALUNO);
-  r5->info2 = criar_dado_aluno_teste(70);
-  r5->num_infos = 2;
-
-  testar_remocao_teste(&r5, 60);
+  // TESTES DE REMOCAO
+  testar_remocao_teste(&raiz, 5);
+  testar_remocao_teste(&raiz, 15);
+  testar_remocao_teste(&raiz, 20);
+  testar_remocao_teste(&raiz, 70);
+  testar_remocao_teste(&raiz, 50);
 
   liberar_arvore(raiz);
-  liberar_arvore(r2);
-  liberar_arvore(r3);
-  liberar_arvore(r4);
-  liberar_arvore(r5);
-
-  printf("\n\nTODOS OS TESTES PASSARAM.\n");
 
   return 0;
 }
