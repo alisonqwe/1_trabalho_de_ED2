@@ -217,8 +217,24 @@ int posicao_filho(Nobase *pai, Nobase *filho) {
 // null
 void juntar_folhas_esquerda_centro(Nobase **pai) {
 
+  
+
+  printf("\nJUNTAR\n");
+
+if (pai && *pai) {
+    printf("PAI INFO1 = %d\n", devolver_chave_info1(*pai));
+}
+
   Nobase *esq = (*pai)->esq;
   Nobase *cen = (*pai)->cen;
+
+  printf("END pai=%p\n", (void*)(*pai));
+printf("END esq=%p\n", (void*)esq);
+printf("END cen=%p\n", (void*)cen);
+
+printf("pai->info1=%d\n", (*pai)->info1);
+printf("esq->info1=%d\n", esq->info1);
+printf("cen->info1=%d\n", cen->info1);
 
   printf("\nMERGE ESQ-CEN\n");
   printf("pai: infos=%d (%d", (*pai)->num_infos, (*pai)->info1);
@@ -263,6 +279,7 @@ void juntar_folhas_esquerda_centro(Nobase **pai) {
     (*pai)->num_infos = 0;
     (*pai)->cen = NULL;
   }
+  printf("SAINDO MERGE: pai num_infos=%d\n", (*pai)->num_infos);
 }
 // certo
 void juntar_nos_folhas_centro_direita(Nobase **pai) {
@@ -427,6 +444,14 @@ int ehfolha(Nobase *no) {
 }
 
 int remover_folha_info1(Nobase **no, Nobase **pai) {
+
+  printf("\nREMOVER_FOLHA\n");
+
+if (pai && *pai) {
+    printf("PAI INFO1 = %d\n", devolver_chave_info1(*pai));
+}
+
+printf("NO INFO1 = %d\n", devolver_chave_info1(*no));
   int sucesso = 0;
 
   if ((*no)->num_infos == 2) {
@@ -449,6 +474,7 @@ int remover_folha_info1(Nobase **no, Nobase **pai) {
             Faz merge.
           */
           juntar_folhas_esquerda_centro(pai);
+          printf("DEPOIS DO MERGE: pai num_infos=%d\n", (*pai)->num_infos);
           sucesso = 1;
 
         } else {
@@ -725,17 +751,17 @@ int remover_no(Nobase **no, Nobase **pai, int chave) {
         Depois da remocao:
         filho esquerdo ficou invalido?
       */
-      if ((*no)->esq != NULL && (*no)->esq->num_infos == 0) {
+      // if ((*no)->esq != NULL && (*no)->esq->num_infos == 0) {
 
-        if ((*no)->cen != NULL && (*no)->cen->num_infos == 2) {
+      //   if ((*no)->cen != NULL && (*no)->cen->num_infos == 2) {
 
-          emprestar_folha_cen_para_esq(no);
+      //     emprestar_folha_cen_para_esq(no);
 
-        } else {
+      //   } else {
 
-          juntar_folhas_esquerda_centro(no);
-        }
-      }
+      //     juntar_folhas_esquerda_centro(no);
+      //   }
+      // }
     }
 
     /*
