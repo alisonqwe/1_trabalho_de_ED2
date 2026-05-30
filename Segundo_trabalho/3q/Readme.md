@@ -1,436 +1,217 @@
-# GERENCIADOR DE MEMÓRIA UTILIZANDO ÁRVORE 4-5
+# README — Gerenciador de Memória com Árvore 4-5 em C
 
-## Descrição do Problema
+## Descrição
 
-Este projeto implementa um simulador de gerenciamento de memória baseado em uma Árvore 4-5, onde a memória é dividida em blocos lógicos de 1 MB (1.048.576 bytes).
+Este projeto implementa um **gerenciador de memória** utilizando uma **Árvore 4-5**, também conhecida como uma **B-Tree de ordem 5**.
 
-Cada nó representa uma região contínua da memória e armazena as seguintes informações:
+A memória é dividida em blocos lógicos de **1 MB**, e cada registro da árvore representa uma faixa contínua de blocos, podendo estar:
 
-* Situação do nó:
+```text
+L - Livre
+O - Ocupado
+```
 
-  * **L** = Livre
-  * **O** = Ocupado
-* Número do bloco inicial
-* Número do bloco final
-* Endereço inicial
-* Endereço final
+Cada registro armazena:
 
-O sistema permite:
-
-* Cadastro da estrutura inicial da memória.
-* Alocação de blocos de memória.
-* Liberação de blocos de memória.
-* Concatenação automática de regiões adjacentes do mesmo tipo.
-* Divisão automática de regiões quando necessário.
+```text
+situação
+bloco inicial
+bloco final
+endereço inicial
+endereço final
+```
 
 ---
 
-# Estrutura do Projeto
+## Funcionalidades
 
-```
-Projeto/
-│
-├── memoria45.h
-├── memoria45.c
-├── main.c
-└── README.md
-```
+O programa resolve as três letras da questão:
 
-## Arquivos
+### Letra A — Cadastro da memória
 
-### memoria45.h
-
-Contém:
-
-* Definição das estruturas de dados.
-* Definição das constantes.
-* Protótipos das funções.
-
-### memoria45.c
-
-Contém toda a implementação da lógica do sistema.
-
-As funções estão organizadas em três grupos:
-
-* Letra A – Cadastro da Árvore
-* Letra B – Alocação de Memória
-* Letra C – Liberação de Memória
-
-### main.c
-
-Responsável por:
-
-* Exibir o menu principal.
-* Receber dados do usuário.
-* Chamar as funções implementadas em gerenciador.c.
-
----
-
-# Estrutura dos Nós
-
-Cada nó da memória possui os seguintes campos:
-
-```c
-typedef struct NoMemoria {
-    Situacao situacao;
-
-    int blocoInicial;
-    int blocoFinal;
-
-    long long enderecoInicial;
-    long long enderecoFinal;
-
-    struct NoMemoria *anterior;
-    struct NoMemoria *proximo;
-
-} NoMemoria;
-```
-
-### Exemplo
-
-| Situação | Bloco Inicial | Bloco Final |
-| -------- | ------------- | ----------- |
-| Livre    | 0             | 9           |
-| Ocupado  | 10            | 19          |
-| Livre    | 20            | 29          |
-
----
-
-# LETRA A – Cadastro da Árvore
-
-## Objetivo
-
-Cadastrar a estrutura inicial da memória.
-
-## Funcionamento
+Permite cadastrar as faixas da memória.
 
 O usuário informa:
 
-1. Situação do primeiro nó:
+```text
+situação do primeiro nó
+endereço inicial
+endereço final
+```
 
-   * L (Livre)
-   * O (Ocupado)
-
-2. Endereço inicial do primeiro nó.
-
-3. Endereço final do primeiro nó.
-
-Após isso:
-
-* O sistema alterna automaticamente a situação dos próximos nós.
-* O usuário informa apenas o endereço final.
-* O endereço inicial do próximo nó é calculado automaticamente.
-* O cadastro termina quando for alcançado o último endereço da memória.
+Depois disso, o sistema alterna automaticamente entre Livre e Ocupado.
 
 ---
 
-## Exemplo
+### Letra B — Alocação de memória
 
-Memória com 30 blocos.
-
-```
-Primeiro nó:
-L
-Endereço inicial: 0
-Endereço final: 10485759
-```
-
-Resultado:
-
-```
-Nó 1 -> Livre
-Nó 2 -> Ocupado
-Nó 3 -> Livre
-Nó 4 -> Ocupado
-...
-```
-
----
-
-# LETRA B – Alocação de Memória
-
-## Objetivo
-
-Reservar uma quantidade específica de blocos.
-
-## Funcionamento
-
-O usuário informa:
-
-```
-Quantidade de blocos desejada
-```
+Permite ao usuário informar uma quantidade de blocos para alocar.
 
 O sistema:
 
-1. Procura o primeiro nó livre capaz de atender a solicitação.
-2. Marca a região como ocupada.
-3. Atualiza a estrutura da memória.
-
----
-
-## Caso 1 – Alocação Exata
-
-Antes:
-
-```
-[Livre]
-Blocos: 20 até 29
-```
-
-Solicitação:
-
-```
-10 blocos
-```
-
-Depois:
-
-```
-[Ocupado]
-Blocos: 20 até 29
+```text
+busca um trecho Livre suficiente
+aloca os blocos solicitados
+divide o trecho se sobrar espaço livre
+concatena com vizinhos Ocupados quando necessário
+mantém a estrutura da Árvore 4-5
 ```
 
 ---
 
-## Caso 2 – Divisão do Nó
+### Letra C — Liberação de memória
 
-Antes:
+Permite ao usuário informar um intervalo de blocos para liberar.
 
-```
-[Livre]
-Blocos: 20 até 39
-```
+O sistema:
 
-Solicitação:
-
-```
-10 blocos
-```
-
-Depois:
-
-```
-[Ocupado]
-Blocos: 20 até 29
-
-[Livre]
-Blocos: 30 até 39
+```text
+localiza o trecho Ocupado correspondente
+libera o intervalo informado
+divide o trecho ocupado se necessário
+concatena com vizinhos Livres quando necessário
+mantém a estrutura da Árvore 4-5
 ```
 
 ---
 
-## Concatenação
+## Estrutura dos arquivos
 
-Sempre que dois nós ocupados ficarem adjacentes:
-
-Antes:
-
-```
-[Ocupado] 0-9
-[Ocupado] 10-19
-```
-
-Depois:
-
-```
-[Ocupado] 0-19
+```text
+projeto/
+│
+├── gerenciador.h
+├── gerenciador.c
+└── main.c
 ```
 
 ---
 
-# LETRA C – Liberação de Memória
+## Compilação
 
-## Objetivo
+No terminal, use:
 
-Transformar regiões ocupadas em regiões livres.
-
-O usuário pode informar:
-
-* Blocos
-* Endereços
-
----
-
-## Caso 1 – Liberação Total
-
-Antes:
-
-```
-[Ocupado]
-0 até 19
-```
-
-Depois:
-
-```
-[Livre]
-0 até 19
+```bash
+gcc main.c gerenciador.c -o programa
 ```
 
 ---
 
-## Caso 2 – Liberação no Início
+## Execução
 
-Antes:
+Depois de compilar:
 
+```bash
+./programa
 ```
-[Ocupado]
-0 até 19
+
+No Windows:
+
+```bash
+programa.exe
 ```
 
-Liberar:
+---
 
+## Menu do sistema
+
+```text
+===== GERENCIADOR DE MEMORIA - ARVORE 4-5 =====
+1 - Cadastrar memoria
+2 - Imprimir memoria
+3 - Alocar memoria
+4 - Liberar blocos
+0 - Sair
 ```
-0 até 9
+
+---
+
+## Exemplo de uso
+
+### Cadastro
+
+```text
+Último endereço da memória: 10485759
+Situação inicial: L
+Endereço inicial: 0
+Endereço final: 3145727
+Próximo endereço final: 6291455
+Próximo endereço final: 10485759
 ```
 
 Resultado:
 
-```
-[Livre]
-0 até 9
-
-[Ocupado]
-10 até 19
+```text
+[L] Blocos 0 até 2
+[O] Blocos 3 até 5
+[L] Blocos 6 até 9
 ```
 
 ---
 
-## Caso 3 – Liberação no Final
+### Alocação
 
-Antes:
+Se o usuário pedir:
 
-```
-[Ocupado]
-0 até 19
-```
-
-Liberar:
-
-```
-10 até 19
+```text
+2 blocos
 ```
 
-Resultado:
+O sistema pode transformar:
 
+```text
+[L] Blocos 0 até 2
 ```
-[Ocupado]
-0 até 9
 
-[Livre]
-10 até 19
+em:
+
+```text
+[O] Blocos 0 até 1
+[L] Blocos 2 até 2
 ```
 
 ---
 
-## Caso 4 – Liberação no Meio
+### Liberação
 
-Antes:
+Se o usuário liberar:
 
-```
-[Ocupado]
-0 até 29
-```
-
-Liberar:
-
-```
-10 até 19
+```text
+Bloco inicial: 3
+Bloco final: 5
 ```
 
-Resultado:
+O sistema transforma:
 
+```text
+[O] Blocos 3 até 5
 ```
-[Ocupado]
-0 até 9
 
-[Livre]
-10 até 19
+em:
 
-[Ocupado]
-20 até 29
+```text
+[L] Blocos 3 até 5
+```
+
+Se houver livres vizinhos, eles são concatenados.
+
+---
+
+## Regras respeitadas
+
+O programa mantém as regras principais da questão:
+
+```text
+A memória é dividida em blocos de 1 MB.
+Cada nó guarda situação, blocos e endereços.
+A Árvore 4-5 possui no máximo 4 chaves por nó.
+Cada nó pode ter no máximo 5 filhos.
+A árvore é mantida ordenada pelo bloco inicial.
+Blocos adjacentes com a mesma situação são concatenados.
 ```
 
 ---
 
-## Concatenação de Regiões Livres
+## Observação
 
-Sempre que dois nós livres ficarem adjacentes:
-
-Antes:
-
-```
-[Livre] 0-9
-[Livre] 10-19
-```
-
-Depois:
-
-```
-[Livre] 0-19
-```
-
----
-
-# Menu do Sistema
-
-Ao executar o programa, será exibido:
-
-```
-1 - Letra A: cadastrar arvore
-2 - Letra A: imprimir arvore
-3 - Letra B: alocar memoria
-4 - Letra C: liberar por blocos
-5 - Letra C: liberar por enderecos
-0 - sair
-```
-
----
-
-# Compilação
-
-### Linux
-
-```bash
-gcc main.c memoria45.c -o memoria45
-```
-
-### Windows (MinGW)
-
-```bash
-gcc main.c memoria45.c -o memoria45.exe
-```
-
----
-
-# Execução
-
-Linux:
-
-```bash
-./memoria45
-```
-
-Windows:
-
-```bash
-memoria45.exe
-```
-
----
-
-# Conceitos de Sistemas Operacionais Aplicados
-
-Este projeto aborda conceitos clássicos de gerenciamento de memória presentes em Sistemas Operacionais:
-
-* Particionamento de memória.
-* Alocação dinâmica.
-* Liberação dinâmica.
-* Fragmentação interna.
-* Fragmentação externa.
-* Fusão de partições adjacentes.
-* Divisão de partições.
-* Controle de regiões livres e ocupadas.
-
-Esses conceitos são utilizados por diversos sistemas operacionais para gerenciamento eficiente dos recursos de memória.
+A implementação da alocação e liberação trabalha diretamente na **Árvore 4-5**, usando inserção e remoção, sem reconstruir a árvore por vetor.

@@ -749,3 +749,200 @@ void alocar_memoria(No45 **raiz) {
         }
     }
 }
+
+/*
+    Busca um registro ocupado que contenha completamente
+    o intervalo de blocos informado pelo usuário.
+*/
+int buscar_ocupado_que_contem(No45 *raiz,
+                              long long bloco_inicio,
+                              long long bloco_fim,
+                              RegistroMemoria *encontrado) {
+    int achou = 0;
+    int i = 0;
+
+    if (raiz != NULL) {
+        while (i < raiz->quantidade && !achou) {
+            achou = buscar_ocupado_que_contem(raiz->filhos[i],
+                                              bloco_inicio,
+                                              bloco_fim,
+                                              encontrado);
+
+            if (!achou &&
+                raiz->chaves[i].situacao == 'O' &&
+                raiz->chaves[i].bloco_inicio <= bloco_inicio &&
+                raiz->chaves[i].bloco_fim >= bloco_fim) {
+
+                *encontrado = raiz->chaves[i];
+                achou = 1;
+            }
+
+            i++;
+        }
+
+        if (!achou) {
+            achou = buscar_ocupado_que_contem(raiz->filhos[raiz->quantidade],
+                                              bloco_inicio,
+                                              bloco_fim,
+                                              encontrado);
+        }
+    }
+
+    return achou;
+}
+
+/*
+    Lê um número de bloco válido.
+*/
+long long ler_bloco(char mensagem[]) {
+    long long bloco;
+    int valido = 0;
+
+    do {
+        printf("%s", mensagem);
+
+        if (scanf("%lld", &bloco) == 1 && bloco >= 0) {
+            valido = 1;
+        } else {
+            printf("Bloco invalido. Digite um valor maior ou igual a zero.\n");
+            limpar_buffer();
+        }
+
+    } while (!valido);
+
+    limpar_buffer();
+
+    return bloco;
+}
+
+/*
+    Letra C:
+    Libera blocos ocupados informados pelo usuário.
+
+    Casos tratados:
+    1. Libera o nó ocupado inteiro.
+    2. Libera apenas o começo do nó ocupado.
+    3. Libera apenas o final do nó ocupado.
+    4. Libera uma parte no meio do nó ocupado.
+    5. Concatena com nó livre anterior.
+    6. Concatena com nó livre posterior.
+*/
+void liberar_blocos_memoria(No45 **raiz) {
+    if (*raiz == NULL) {
+        printf("Nenhuma memoria cadastrada.\n");
+    } else {
+        long long bloco_inicio_liberar;
+        long long bloco_fim_liberar;
+
+        bloco_inicio_liberar = ler_bloco("Informe o bloco inicial que deseja liberar: ");
+
+        do {
+            bloco_fim_liberar = ler_bloco("Informe o bloco final que deseja liberar: ");
+
+            if (bloco_fim_liberar < bloco_inicio_liberar) {
+                printf("O bloco final nao pode ser menor que o bloco inicial.\n");
+            }
+
+        } while (bloco_fim_liberar < bloco_inicio_liberar);
+
+        RegistroMemoria ocupado;
+
+        int achou_ocupado = buscar_ocupado_que_contem(*raiz,
+                                                      bloco_inicio_liberar,
+                                                      bloco_fim_liberar,
+                                                      &ocupado);
+
+        if (!achou_ocupado) {
+            printf("\nNao existe um no ocupado que contenha completamente esse intervalo.\n");
+        } else {
+            RegistroMemoria anterior;
+            RegistroMemoria posterior;
+
+            int tem_anterior = buscar_anterior(*raiz,
+                                               ocupado.bloco_inicio,
+                                               &anterior);
+
+            int tem_posterior = buscar_posterior(*raiz,
+                                                 ocupado.bloco_inicio,
+                                                 &posterior);
+
+            int juntar_anterior = 0;
+            int juntar_posterior = 0;
+
+            if (tem_anterior &&
+                anterior.situacao == 'L' &&
+                anterior.bloco_fim + 1 == bloco_inicio_liberar) {
+                juntar_anterior = 1;
+            }
+
+            if (tem_posterior &&
+                posterior.situacao == 'L' &&
+                bloco_fim_liberar + 1 == posterior.bloco_inicio) {
+                juntar_posterior = 1;
+            }
+
+            printf("\nNo ocupado encontrado para liberacao:\n");
+            imprimir_registro(ocupado);
+
+            /*
+                Remove o nó ocupado original.
+                Depois serão reinseridas as partes que sobrarem.
+            */
+            remover_arvore45(raiz, ocupado.bloco_inicio);
+
+            /*
+                Se existir parte ocupada antes do trecho liberado,
+                ela continua ocupada.
+            */
+            if (ocupado.bloco_inicio < bloco_inicio_liberar) {
+                RegistroMemoria sobra_ocupada_esquerda =
+                    criar_registro_por_blocos('O',
+                                              ocupado.bloco_inicio,
+                                              bloco_inicio_liberar - 1);
+
+                inserir_arvore45(raiz, sobra_ocupada_esquerda);
+            }
+
+            /*
+                Se existir parte ocupada depois do trecho liberado,
+                ela continua ocupada.
+            */
+            if (bloco_fim_liberar < ocupado.bloco_fim) {
+                RegistroMemoria sobra_ocupada_direita =
+                    criar_registro_por_blocos('O',
+                                              bloco_fim_liberar + 1,
+                                              ocupado.bloco_fim);
+
+                inserir_arvore45(raiz, sobra_ocupada_direita);
+            }
+
+            /*
+                Monta o novo trecho livre.
+                Ele pode aumentar caso exista livre adjacente.
+            */
+            long long bloco_inicio_livre = bloco_inicio_liberar;
+            long long bloco_fim_livre = bloco_fim_liberar;
+
+            if (juntar_anterior) {
+                remover_arvore45(raiz, anterior.bloco_inicio);
+                bloco_inicio_livre = anterior.bloco_inicio;
+            }
+
+            if (juntar_posterior) {
+                remover_arvore45(raiz, posterior.bloco_inicio);
+                bloco_fim_livre = posterior.bloco_fim;
+            }
+
+            RegistroMemoria livre =
+                criar_registro_por_blocos('L',
+                                          bloco_inicio_livre,
+                                          bloco_fim_livre);
+
+            inserir_arvore45(raiz, livre);
+
+            printf("\nBlocos liberados com sucesso.\n");
+            printf("Trecho livre apos liberacao:\n");
+            imprimir_registro(livre);
+        }
+    }
+}
