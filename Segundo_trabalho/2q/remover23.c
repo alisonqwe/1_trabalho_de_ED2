@@ -431,35 +431,26 @@ int remover_folha_info1(Nobase **no, Nobase **pai) {
 
         if ((*pai)->cen->num_infos == 1) {
 
-          if ((*pai)->cen->num_infos == 1) {
-
-            /*
-              Centro não pode emprestar.
-              Faz merge esquerda + pai + centro.
-            */
-            juntar_folhas_esquerda_centro(pai);
-            sucesso = 1;
-
-          } else {
-
-            /*
-              Centro tem 2 infos → empresta.
-            */
-            (*no)->info1 = (*pai)->info1;
-
-            (*pai)->info1 = (*pai)->cen->info1;
-
-            (*pai)->cen->info1 = (*pai)->cen->info2;
-            (*pai)->cen->num_infos = 1;
-
-            sucesso = 1;
-          }
+          /*
+            Centro não pode emprestar.
+            Faz merge.
+          */
+          juntar_folhas_esquerda_centro(pai);
+          sucesso = 1;
 
         } else {
+
+          /*
+            Centro tem 2 infos.
+            Empresta.
+          */
           (*no)->info1 = (*pai)->info1;
+
           (*pai)->info1 = (*pai)->cen->info1;
+
           (*pai)->cen->info1 = (*pai)->cen->info2;
           (*pai)->cen->num_infos = 1;
+
           sucesso = 1;
         }
       } else if (posicao_filho(*pai, *no) == 1) {
@@ -683,6 +674,8 @@ int remover_no_info2(Nobase **no) {
   return sucesso;
 }
 int remover_no(Nobase **no, Nobase **pai, int chave) {
+  printf("\nENTROU remover_no -> chave=%d no=%d\n", chave,
+         devolver_chave_info1(*no));
 
   int sucesso = 0;
 
@@ -714,13 +707,15 @@ int remover_no(Nobase **no, Nobase **pai, int chave) {
      =====================================================
     */
     else if (chave < devolver_chave_info1((*no))) {
+      printf("DESCENDO ESQ de %d para %d\n", devolver_chave_info1(*no),
+             devolver_chave_info1((*no)->esq));
 
       /*
        Antes de descer:
        verifica se o filho esquerdo pode ficar
        abaixo do mínimo.
       */
-      if ((*no)->esq != NULL && contar_infos((*no)->esq) <= 3) {
+      if ((*no)->esq != NULL && contar_infos((*no)->esq) < 2) {
 
         /*
           Só prepara se o filho esquerdo for folha.
@@ -731,7 +726,7 @@ int remover_no(Nobase **no, Nobase **pai, int chave) {
             Centro consegue emprestar?
           */
           if ((*no)->cen != NULL && (*no)->cen->num_infos == 2) {
-
+            printf("EMPRESTIMO NO NO %d\n", devolver_chave_info1(*no));
             emprestar_folha_cen_para_esq(no);
           }
 
@@ -739,7 +734,7 @@ int remover_no(Nobase **no, Nobase **pai, int chave) {
             Não consegue → merge
           */
           else {
-
+            printf("CHAMOU MERGE NO NO %d\n", devolver_chave_info1(*no));
             juntar_folhas_esquerda_centro(no);
           }
         }
@@ -758,7 +753,7 @@ int remover_no(Nobase **no, Nobase **pai, int chave) {
       /*
        Centro pode ficar abaixo do mínimo?
       */
-      if ((*no)->cen != NULL && contar_infos((*no)->cen) <= 3) {
+      if ((*no)->cen != NULL && contar_infos((*no)->cen) < 2) {
 
         /*
          tenta esquerda
@@ -810,7 +805,7 @@ int remover_no(Nobase **no, Nobase **pai, int chave) {
       /*
        Filho direito vai ficar abaixo do mínimo?
       */
-      if ((*no)->dir != NULL && contar_infos((*no)->dir) <= 3) {
+      if ((*no)->dir != NULL && contar_infos((*no)->dir) < 3) {
 
         /*
          tenta emprestar do centro
