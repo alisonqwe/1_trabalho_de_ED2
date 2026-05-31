@@ -3,32 +3,32 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/* ═══════════════════════════════════════════════════════════════
-   Funções base da árvore 2-3
-   ═══════════════════════════════════════════════════════════════ */
+// ═══════════════════════════════════════════════════════════════
+// Funções base da árvore 2-3
+// ═══════════════════════════════════════════════════════════════
 
 int buscar_chave_tipo(Dado info, Tipo_dado tipo) {
   int chave;
+  // Se o tipo mapeado no nó for um Aluno, a chave é a matrícula
   if (tipo == ALUNO)
     chave = info.info_aluno.matricula;
+  // Se o tipo mapeado no nó for um Curso, a chave é o código do curso
   if (tipo == CURSO)
     chave = info.info_curso.cod_curso;
-  /* DISCIPLINA */
-  chave = info.info_disciplina.cod_disciplinas;
+  // Se for uma Disciplina, a chave é o código da disciplina
+  if (tipo == DISCIPLINA)
+    chave = info.info_disciplina.cod_disciplinas;
 
   return chave;
 }
 
-/* Versão pública do .h — sem tipo explícito.
-   Como a union não tem tag, esta versão não tem como deduzir o tipo
-   sozinha. Use buscar_chave_tipo() internamente; esta existe apenas
-   para satisfazer a assinatura declarada no .h original. */
+// Versão exigida pelo .h que retorna por padrão a matrícula do aluno
 int buscar_chave(Dado info) { return info.info_aluno.matricula; }
 
 int ehfolha(Nobase *no) {
   int folha = 0;
   if (no != NULL) {
-
+    // Um nó é folha se todos os seus ponteiros para filhos forem nulos
     if ((no->esq == NULL && no->cen == NULL && no->dir == NULL)) {
       folha = 1;
     }
@@ -41,6 +41,7 @@ Nobase *buscar_menor_elemento(Nobase *no) {
 
   if (no != NULL) {
     menor = no;
+    // O menor elemento sempre estará no extremo esquerdo inferior
     while (menor->esq != NULL)
       menor = menor->esq;
   }
@@ -49,58 +50,63 @@ Nobase *buscar_menor_elemento(Nobase *no) {
 }
 
 Dado *buscar_conteudo(Nobase *subArvore, int chave) {
-
   Dado *conteudo = NULL;
 
-    if (subArvore != NULL){
+  if (subArvore != NULL) {
+    // Busca o identificador numérico da primeira informação do nó
+    int chave1 = buscar_chave_tipo(subArvore->info1, subArvore->tipo);
 
-      int chave1 = buscar_chave_tipo(subArvore->info1, subArvore->tipo);
-
+    // Se a chave for igual à primeira informação, encontramos o elemento
     if (chave == chave1)
-      conteudo= &subArvore->info1;
+      conteudo = &subArvore->info1;
+    // Se o nó tiver 2 infos e for igual à segunda informação, encontramos o elemento
     if (subArvore->num_infos == 2 &&
         chave == buscar_chave_tipo(subArvore->info2, subArvore->tipo))
       conteudo = &subArvore->info2;
+    // Se a chave for menor que a chave1, desce para a subárvore esquerda
     if (chave < chave1)
       return buscar_conteudo(subArvore->esq, chave);
+    // Se o nó tiver 1 info ou for menor que a chave2, desce pelo centro
     if (subArvore->num_infos == 1 ||
         chave < buscar_chave_tipo(subArvore->info2, subArvore->tipo))
       conteudo = buscar_conteudo(subArvore->cen, chave);
+    // Caso contrário, desce pela subárvore direita
     conteudo = buscar_conteudo(subArvore->dir, chave);
+  }
 
-
-    }
-
-    return conteudo;
-  
+  return conteudo;
 }
 
 Nobase *criar_no(Dado info, Nobase *filho_esquerdo, Nobase *filho_centro) {
+  // Aloca memória para o novo nó do sistema
   Nobase *novo = (Nobase *)malloc(sizeof(Nobase));
   if (novo) {
-    novo->info1 = info;
-    novo->num_infos = 1;
-    novo->esq = filho_esquerdo;
-    novo->cen = filho_centro;
-    novo->dir = NULL;
+    novo->info1 = info; // Configura o primeiro dado enviado
+    novo->num_infos = 1; // Todo nó novo inicia com apenas 1 informação
+    novo->esq = filho_esquerdo; // Associa o ponteiro do filho esquerdo
+    novo->cen = filho_centro; // Associa o ponteiro do filho central
+    novo->dir = NULL; // Filho direito inicia vazio
   }
   return novo;
 }
 
 void adicionar_infor(Nobase **atual, Dado info, Nobase *filho) {
+  // Pega as chaves para fazer a comparação de ordenação
   int chave_nova = buscar_chave_tipo(info, (*atual)->tipo);
   int chave1 = buscar_chave_tipo((*atual)->info1, (*atual)->tipo);
 
+  // Se a chave nova for maior que a info1, ela vira a info2 à direita
   if (chave_nova > chave1) {
     (*atual)->info2 = info;
     (*atual)->dir = filho;
   } else {
+    // Caso contrário, empurra a info1 para a info2 e coloca o novo dado na info1
     (*atual)->info2 = (*atual)->info1;
     (*atual)->info1 = info;
     (*atual)->dir = (*atual)->cen;
     (*atual)->cen = filho;
   }
-  (*atual)->num_infos = 2;
+  (*atual)->num_infos = 2; // Atualiza o nó para indicar que agora tem 2 dados
 }
 
 Nobase *quebra_no(Nobase **no, Dado info, Dado *sobe, Nobase *filho) {
@@ -109,26 +115,32 @@ Nobase *quebra_no(Nobase **no, Dado info, Dado *sobe, Nobase *filho) {
   int chave1 = buscar_chave_tipo((*no)->info1, (*no)->tipo);
   int chave2 = buscar_chave_tipo((*no)->info2, (*no)->tipo);
 
+  // Caso 1: O elemento novo é o maior de todos os três
   if (chave > chave2) {
-    *sobe = (*no)->info2;
-    maior = criar_no(info, (*no)->dir, filho);
-  } else if (chave > chave1) {
-    *sobe = info;
-    maior = criar_no((*no)->info2, filho, (*no)->dir);
-  } else {
-    *sobe = (*no)->info1;
-    (*no)->info1 = info;
-    maior = criar_no((*no)->info2, (*no)->cen, (*no)->dir);
+    *sobe = (*no)->info2; // O do meio (antigo info2) sobe pro pai
+    maior = criar_no(info, (*no)->dir, filho); // Cria o novo nó com a info nova
+  } 
+  // Caso 2: O elemento novo é o valor do meio (mediana)
+  else if (chave > chave1) {
+    *sobe = info; // A info nova é quem sobe para o pai
+    maior = criar_no((*no)->info2, filho, (*no)->dir); // Cria o novo nó com a antiga info2
+  } 
+  // Caso 3: O elemento novo é o menor de todos
+  else {
+    *sobe = (*no)->info1; // O do meio (antigo info1) sobe pro pai
+    (*no)->info1 = info; // O nó atual assume a info nova que é menor
+    maior = criar_no((*no)->info2, (*no)->cen, (*no)->dir); // Cria o novo nó com a antiga info2
   }
-  (*no)->num_infos = 1;
-  (*no)->dir = NULL;
-  return maior;
+  (*no)->num_infos = 1; // O nó original agora passa a ter apenas 1 informação
+  (*no)->dir = NULL; // Limpa o ponteiro direito do nó original
+  return maior; // Retorna a nova metade criada à direita
 }
 
 Nobase *inserir_no(Nobase *pai, Nobase **subArvore, Dado info, Dado *sobe,
                    int *resp) {
   Nobase *maior = NULL;
 
+  // Se a árvore estiver vazia, cria a raiz inicial
   if (*subArvore == NULL) {
     *subArvore = criar_no(info, NULL, NULL);
     *resp = 1;
@@ -136,12 +148,16 @@ Nobase *inserir_no(Nobase *pai, Nobase **subArvore, Dado info, Dado *sobe,
     int chave = buscar_chave_tipo(info, (*subArvore)->tipo);
     int chave1 = buscar_chave_tipo((*subArvore)->info1, (*subArvore)->tipo);
 
+    // Se chegamos no nível folha, realizamos a tentativa de inserção
     if (ehfolha(*subArvore)) {
+      // Se tiver espaço livre (1 info), adiciona direto no nó
       if ((*subArvore)->num_infos == 1) {
         adicionar_infor(subArvore, info, NULL);
         *resp = 1;
       } else {
+        // Se estiver cheio (2 infos), divide o nó (split)
         maior = quebra_no(subArvore, info, sobe, NULL);
+        // Se for a própria raiz estourando (sem pai), cria um novo nível acima
         if (pai == NULL) {
           *subArvore = criar_no(*sobe, *subArvore, maior);
           maior = NULL;
@@ -149,21 +165,26 @@ Nobase *inserir_no(Nobase *pai, Nobase **subArvore, Dado info, Dado *sobe,
         }
       }
     } else {
+      // Caso não seja folha, navega recursivamente para os filhos abaixo
       if (chave < chave1)
         maior = inserir_no(*subArvore, &(*subArvore)->esq, info, sobe, resp);
       else if ((*subArvore)->num_infos == 1 ||
-               chave <
-                   buscar_chave_tipo((*subArvore)->info2, (*subArvore)->tipo))
+               chave < buscar_chave_tipo((*subArvore)->info2, (*subArvore)->tipo))
         maior = inserir_no(*subArvore, &(*subArvore)->cen, info, sobe, resp);
       else
         maior = inserir_no(*subArvore, &(*subArvore)->dir, info, sobe, resp);
 
+      // Trata o retorno da recursão caso algum nó filho tenha sofrido quebra
       if (maior != NULL) {
+        // Se o nó atual tiver espaço, aceita o elemento que subiu
         if ((*subArvore)->num_infos == 1) {
           adicionar_infor(subArvore, *sobe, maior);
           *resp = 1;
+          maior = NULL; // Quebra resolvida
         } else {
+          // Se o nó atual também estiver cheio, quebra ele também e propaga para cima
           maior = quebra_no(subArvore, *sobe, sobe, maior);
+          // Se o estouro atingiu o topo do programa, cria uma nova raiz principal
           if (pai == NULL) {
             *subArvore = criar_no(*sobe, *subArvore, maior);
             maior = NULL;
@@ -175,7 +196,6 @@ Nobase *inserir_no(Nobase *pai, Nobase **subArvore, Dado info, Dado *sobe,
   }
   return maior;
 }
-
 /*
     (1) Imprimir matrícula e nome dos alunos de um determinado curso.
 */
