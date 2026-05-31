@@ -308,19 +308,6 @@ Cada tipo de dado possui uma chave diferente:
 
 A função `buscar_chave_tipo` identifica qual chave deve ser usada de acordo com o tipo de dado armazenado. 
 
----
-
-## Possíveis Melhorias
-
-Algumas melhorias que podem ser feitas futuramente:
-
-* impedir cadastro de cursos repetidos;
-* impedir cadastro de alunos com matrícula repetida;
-* inicializar corretamente todas as variáveis auxiliares antes do uso;
-* melhorar mensagens quando uma busca não encontra resultados;
-* liberar toda a memória alocada antes de encerrar o programa;
-* separar melhor as funções de curso, aluno e disciplina em arquivos próprios;
-* corrigir acentuação em nomes de campos, evitando identificadores como `endereço_disciplina`.
 
 ---
 
