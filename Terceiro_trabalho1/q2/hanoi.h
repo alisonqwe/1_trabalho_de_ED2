@@ -61,5 +61,6 @@ void executarAutomatico(Estado *);
 void executarManual(Estado *);
 void resolverProblema(Estado *, Estado *, Estado *);
 int lerPino(int);
-
+// função que vai executar o benchmark, testando o tempo de execução do algoritmo de Dijkstra para resolver o problema da Torre de Hanoi para os 243 estados possíveis. Ela pode medir o tempo gasto para encontrar a solução para cada estado inicial e calcular a média do tempo gasto para todos os estados.
+void executarBenchmark(Estado *estados);
 #endif

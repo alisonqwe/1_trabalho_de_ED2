@@ -57,4 +57,8 @@ void executarManual(Estado *);
 void resolverProblema(Estado *, Estado *, Estado *);
 int lerPino(int);
 
+
+
+// função que vai executar e marcar o tempo de execução do algoritmo de dijkstra para todos os estados do grafo   
+void executarBenchmark(Estado *);
 #endif

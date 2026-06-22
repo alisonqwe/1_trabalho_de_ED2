@@ -337,6 +337,7 @@ void executarPrograma() {
     printf("\n===== TORRE DE HANOI =====\n");
     printf("1 - Executar exemplo automatico\n");
     printf("2 - Informar estado inicial e final\n");
+    printf("3 - Executar Benchmark de Tempo\n");
     printf("0 - Sair\n");
     printf("Opcao: ");
     scanf("%d", &opcao);
@@ -348,6 +349,9 @@ void executarPrograma() {
 
     case 2:
       executarManual(estados);
+      break;
+    case 3:
+      executarBenchmark(estados);
       break;
 
     case 0:
@@ -479,3 +483,48 @@ int lerPino(int disco) {
 
   return pino;
 }
+
+
+
+void executarBenchmark(Estado *estados) {
+  Estado *inicio = criarEstado(1, 1, 1, 1, 1);
+  Estado *fim = criarEstado(3, 3, 3, 3, 3);
+
+  int origem = buscarEstado(estados, inicio);
+  int destino = buscarEstado(estados, fim);
+
+  if (origem != -1 && destino != -1) {
+    int iteracoes = 100; // Executar 100 vezes para ter uma média precisa
+    double tempoTotal = 0.0;
+    
+    printf("\nIniciando benchmark (Lista de Adjacencia) com %d iteracoes...\n", iteracoes);
+    
+    Grafo *grafo = criarListaAdjacencia(estados);
+
+    for (int i = 0; i < iteracoes; i++) {
+      clock_t tempoInicio = clock();
+      
+      // Executa o Dijkstra
+      dijkstra(grafo, origem, destino, estados);
+      
+      clock_t tempoFim = clock();
+      tempoTotal += (double)(tempoFim - tempoInicio) / CLOCKS_PER_SEC;
+    }
+
+    destruirGrafo(grafo);
+
+    double tempoMedio = tempoTotal / iteracoes;
+    printf("\n==================================================\n");
+    printf("RESULTADO BENCHMARK - LISTA DE ADJACENCIA (Q2)\n");
+    printf("Tempo total para %d execucoes: %.6f segundos\n", iteracoes, tempoTotal);
+    printf("Tempo medio por execucao: %.6f segundos\n", tempoMedio);
+    printf("==================================================\n");
+
+  } else {
+    printf("Estado invalido para benchmark!\n");
+  }
+
+  destruirEstado(inicio);
+  destruirEstado(fim);
+}
+
